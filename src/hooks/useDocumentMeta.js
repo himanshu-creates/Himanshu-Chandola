@@ -18,12 +18,12 @@ const ROOM_META = {
     about: {
         path: '/about',
         title: 'About Himanshu Chandola — Product Designer',
-        description: 'Learn about Himanshu Chandola — Product Designer & UI/UX Designer with a BCA in Full Stack Development from Devbhoomi Uttarakhand University and internship at Pahadi Bhula Production.',
+        description: 'Learn about Himanshu Chandola — Product Designer & UI/UX Designer with a BCA in Full Stack Development from Devbhoomi Uttarakhand University and internships at Pahadi Phula Production and TransOrg Analytics.',
     },
     gallery: {
         path: '/gallery',
         title: 'Selected Projects — Himanshu Chandola Portfolio',
-        description: 'Explore featured case studies by Himanshu Chandola: PahadGrow (community platform) and Maa Dunagiri Rental (commercial rental platform).',
+        description: 'Explore featured case studies by Himanshu Chandola: PahadGrow, Maa Dunagiri Rental, Jatrigo, Enno Dating and Money Code Quest.',
     },
     studio: {
         path: '/studio',

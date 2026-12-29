@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1536" viewBox="0 0 512 1024">
+<rect width="512" height="1024" fill="#f8f4eb"/>
+<rect x="23" y="23" width="466" height="978" rx="14" fill="none" stroke="#22221f" stroke-width="3" stroke-dasharray="650 6 130 4"/>
+<g text-anchor="middle" fill="#22221f">
+<text x="256" y="117" font-family="serif" font-size="18">— 05 —</text>
+<text x="256" y="191" font-family="sans-serif" font-weight="900" font-size="34">MONEY CODE QUEST</text>
+<text x="256" y="234" font-family="serif" font-size="16" letter-spacing="3">FINANCIAL EDUCATION</text>
+<g fill="none" color="#22221f" stroke="#22221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M88 637h338V530H303v47H188v37H88zM120 443l12-36 12 36 36 12-36 12-12 36-12-36-36-12zM376 375l9-28 10 28 28 10-28 9-10 28-9-28-28-9z"/><circle cx="257" cy="438" r="86"/><circle cx="257" cy="438" r="70" stroke-width="2"/><path d="M230 399h56m-56 18h56m-41-18q52 33-11 41l44 43" stroke-width="9"/></g>
+<text x="256" y="795" font-family="sans-serif" font-weight="bold" font-size="24">MOBILE APP DESIGN</text>
+<text x="256" y="838" font-family="serif" font-size="20">Published on Google Play</text>
+</g></svg>

@@ -12,7 +12,6 @@ import PaperMaterial from './PaperMaterial';
 import GalleryClouds from './GalleryClouds';
 import { useAudio } from '../../../../context/AudioManager';
 import { usePaintMaterial } from './usePaintMaterial';
-import { useGalleryProjects } from '../../../../hooks/useSanityData';
 
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
@@ -33,43 +32,12 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
     rolloff: 2        // How fast the sound fades away (exponential)
 };
 
-// Define the unique projects and their textures
-const FALLBACK_PROJECTS = [
-    {
-        id: 'pahadgrow',
-        title: 'PAHADGROW',
-        subtitle: 'Community & Business Platform in Uttarakhand',
-        platformConfig: { label: 'PROJECT 01 • PRODUCT DESIGN' },
-        layout: 'project_details',
-        front: '/textures/gallery/pahadgrow_front.webp',
-        painted: '/textures/gallery/pahadgrow_painted.webp',
-        liveUrl: 'https://pahad-grow.vercel.app/',
-        caseStudyUrl: 'https://pahad-grow-product-case-study-lg48tdg0y.vercel.app/',
-        url: 'https://pahad-grow.vercel.app/',
-        description: 'A platform connecting people with local businesses, opportunities, communities and experiences in Uttarakhand.',
-        role: 'Product Designer & Full Stack Developer',
-        location: 'Uttarakhand, India',
-        techStack: ['/textures/gallery/reactlogo.webp', '/textures/gallery/tailwindlogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp']
-    },
-    {
-        id: 'maadunagiri',
-        title: 'MAA DUNAGIRI RENTAL',
-        subtitle: 'Local Rental Business Platform',
-        platformConfig: { label: 'PROJECT 02 • PRODUCT DESIGN' },
-        layout: 'project_details',
-        front: '/textures/gallery/maadunagiri_front.webp',
-        painted: '/textures/gallery/maadunagiri_painted.webp',
-        liveUrl: 'https://maadunagirirental.in/',
-        caseStudyUrl: 'https://maa-dunagiri-rental-product-case-st.vercel.app/',
-        url: 'https://maadunagirirental.in/',
-        description: 'A complete website designed and developed from scratch for a local rental business in Almora, Uttarakhand.',
-        role: 'Product Designer & Frontend Developer',
-        location: 'Almora, Uttarakhand',
-        techStack: ['/textures/gallery/reactlogo.webp', '/textures/gallery/tailwindlogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp']
-    }
-];
+import { projects as activeProjects } from '../../../../projects';
 
-const PROJECT_COUNT = 2; // Exactly two project displays, no more and no less
+const PROJECT_COUNT = activeProjects.length;
+const cardX = index => (index - (PROJECT_COUNT - 1) / 2) * 3.3;
+const clampScroll = x => THREE.MathUtils.clamp(x, cardX(0), cardX(PROJECT_COUNT - 1));
+
 const GAP = 3.3;
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
@@ -96,8 +64,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     const groupRef = useRef();
     const [scrollOffset, setScrollOffset] = useState(0);
-    const targetScroll = useRef(0);
-    const currentScroll = useRef(0);
+    const targetScroll = useRef(cardX(0) + 1.65);
+    const currentScroll = useRef(cardX(0) + 1.65);
     const [selectedCard, setSelectedCard] = useState(null);
     const [globalIsAnimating, setGlobalIsAnimating] = useState(false);
     const cardRefs = useRef([]);
@@ -113,7 +81,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         if (!overlayContent && selectedCard !== null && !globalIsAnimating) {
             cardRefs.current[selectedCard]?.closeCard();
             setSelectedCard(null);
-            gsap.to(targetScroll, { current: 0, duration: 0.6, ease: 'power2.out' });
+
         }
     }, [overlayContent, selectedCard, globalIsAnimating]);
 
@@ -170,7 +138,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             setGlobalIsAnimating(true);
             await cardRefs.current[clickedIndex]?.closeCard();
             setSelectedCard(null);
-            gsap.to(targetScroll, { current: 0, duration: 0.6, ease: 'power2.out' });
+
             setGlobalIsAnimating(false);
         } else if (selectedCard !== null) {
             setGlobalIsAnimating(true);
@@ -220,9 +188,6 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use matchMedia('(hover: hover)') to detect devices with a cursor/hover capability
     const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(hover: hover)').matches : true);
 
-    // Pobieranie danych z Sanity.io (fallback do starych danych) - strictly limit to 2 projects
-    const sanityProjects = useGalleryProjects();
-    const activeProjects = (sanityProjects && sanityProjects.length >= 2 ? sanityProjects : FALLBACK_PROJECTS).slice(0, 2);
 
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
@@ -231,7 +196,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         return () => mq.removeEventListener('change', handleHoverChange);
     }, []);
 
-    // Load all project front textures in a flat array (exactly 2)
+    // Load all project front textures in a flat array
     const textureUrls = activeProjects.map(p => p.front);
     const projectTextures = useTexture(textureUrls);
 
@@ -260,7 +225,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     
     useTexture(allLogos);
 
-    // Construct the list of exactly two projects with textures attached
+    // Construct the list of the projects with textures attached
     const projects = useMemo(() => {
         return activeProjects.slice(0, PROJECT_COUNT).map((projectData, i) => {
             // Extract front texture
@@ -303,7 +268,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     // Function to scroll to a specific project index
     const scrollToIndex = (index, onComplete) => {
-        const finalTarget = index === 0 ? -1.65 : 1.65;
+        const finalTarget = cardX(index);
 
         gsap.to(targetScroll, {
             current: finalTarget,
@@ -331,7 +296,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
                 const orig = e.event;
                 orig.preventDefault();
-                targetScroll.current = THREE.MathUtils.clamp(targetScroll.current + orig.deltaY * 0.003, -1.8, 1.8);
+                targetScroll.current = clampScroll(targetScroll.current + orig.deltaY * 0.003);
             },
             onPress: (e) => {
                 if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
@@ -346,16 +311,28 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 if (orig.touches && orig.touches.length === 1) {
                     const deltaX = lastTouchX.current - orig.touches[0].clientX;
                     lastTouchX.current = orig.touches[0].clientX;
-                    targetScroll.current = THREE.MathUtils.clamp(targetScroll.current + deltaX * 0.006, -1.8, 1.8);
+                    targetScroll.current = clampScroll(targetScroll.current + deltaX * 0.006);
                 }
             }
         });
 
-        return () => scrollObserver.kill();
-    }, [showRoom, selectedCard, globalIsAnimating, isTransitioning]);
+        const move = event => {
+            if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (event.type === 'keydown' && (event.target.closest?.('input,textarea,[contenteditable]') || event.altKey)) return;
+            const step = event.type === 'gallery-step' ? event.detail : ({ArrowRight: 1, ArrowLeft: -1})[event.key];
+            if (step) targetScroll.current = clampScroll(targetScroll.current + step * 3.3);
+        };
+        window.addEventListener('gallery-step', move);
+        window.addEventListener('keydown', move);
+        return () => {
+            window.removeEventListener('gallery-step', move);
+            window.removeEventListener('keydown', move);
+            scrollObserver.kill();
+        };
+    }, [showRoom, selectedCard, globalIsAnimating, isTransitioning, overlayContent]);
 
     useFrame((state, delta) => {
-        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, delta * 5);
+        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, Math.min(1, delta * 5));
     });
 
     // --- GEOMETRY & MATERIALS ---
@@ -1054,8 +1031,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         // Skip position updates ONLY during flip animation, NOT during scroll
         if (isAnimating || isSelected) return;
 
-        // Position exactly two projects symmetrically side-by-side on the clothesline
-        const baseX = index === 0 ? -1.65 : 1.65;
+        // Position the projects symmetrically side-by-side on the clothesline
+        const baseX = cardX(index);
         const displayX = baseX - currentScroll.current;
 
         const u = (displayX + 16) / 32;
@@ -1160,7 +1137,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     rotation={[Math.PI, 0, 0]}
                 >
                     {/* View Live Project Button (Left) */}
-                    <group position={[-0.45, 0, 0]}>
+                    <group position={[project.caseStudyUrl ? -0.45 : 0, 0, 0]}>
                         <mesh>
                             <planeGeometry args={[0.82, 0.82 / 2.6]} />
                             <meshBasicMaterial color="#ffffff"
@@ -1179,14 +1156,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             anchorY="middle"
                             fillOpacity={0}
                         >
-                            LIVE PROJECT ↗
+                            {project.action ? project.action.toUpperCase() + ' ↗' : 'LIVE PROJECT ↗'}
                         </Text>
                         <mesh
                             position={[0, 0, 0.02]}
                             onClick={(e) => {
                                 if (isSelected && !isTransitioning) {
                                     e.stopPropagation();
-                                    window.open(project.liveUrl || project.url, '_blank');
+                                    window.open(project.liveUrl || project.url, '_blank', 'noopener,noreferrer');
                                 }
                             }}
                             onPointerEnter={(e) => {
@@ -1208,7 +1185,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     </group>
 
                     {/* View Case Study Button (Right) */}
-                    <group position={[0.45, 0, 0]}>
+                    {project.caseStudyUrl && <group position={[0.45, 0, 0]}>
                         <mesh>
                             <planeGeometry args={[0.82, 0.82 / 2.6]} />
                             <meshBasicMaterial color="#ffffff"
@@ -1234,7 +1211,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             onClick={(e) => {
                                 if (isSelected && !isTransitioning) {
                                     e.stopPropagation();
-                                    window.open(project.caseStudyUrl, '_blank');
+                                    window.open(project.caseStudyUrl, '_blank', 'noopener,noreferrer');
                                 }
                             }}
                             onPointerEnter={(e) => {
@@ -1253,7 +1230,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             <planeGeometry args={[0.82, 0.82 / 2.6]} />
                             <meshBasicMaterial transparent={true} opacity={0} />
                         </mesh>
-                    </group>
+                    </group>}
                 </group>
 
                 {/* Prompt Card / Text on back */}
@@ -1271,7 +1248,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0}
                     >
-                        "Wanna explore how I designed it?"
+                        {project.subtitle}
                     </Text>
                     <Text
                         ref={promptTextRef2}
@@ -1283,7 +1260,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0}
                     >
-                        Take a look at the case study.
+                        {project.action || 'Read the case study'}
                     </Text>
                 </group>
 
@@ -1339,7 +1316,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         anchorY="middle"
                         fillOpacity={0}
                     >
-                        TECH STACK
+                        {project.action ? 'MOBILE DESIGN' : 'TECH STACK'}
                     </Text>
 
                     <group position={[0, -0.05, 0.01]}>

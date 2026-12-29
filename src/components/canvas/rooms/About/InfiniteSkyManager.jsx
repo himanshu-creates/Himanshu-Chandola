@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
@@ -258,6 +258,37 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
  * - Drifts gently without zooming into camera.
  * - Stays stable at target scroll.
  */
+// Render the updated sign into the same transparent island silhouette.
+function experienceSign(source) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 2744;
+    canvas.height = 1372;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(canvas.width / 750, canvas.height / 375);
+    ctx.drawImage(source.image, 0, 0, 750, 375);
+    ctx.fillStyle = '#fcf8ef';
+    ctx.strokeStyle = '#262421';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(251, 222, 248, 83);
+    ctx.strokeRect(251, 222, 248, 83);
+    ctx.textAlign = 'center';
+    for (const [y, name, role, period] of [
+        [235, 'Pahadi Phula Production', 'UI/UX & Product Designer Intern', '15 Jan 2026 – 25 Oct 2026'],
+        [275, 'TransOrg Analytics', 'Junior Product Designer Intern', '15 Jul 2025 – 5 Jan 2026']
+    ]) {
+        ctx.fillStyle = '#222';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(name, 375, y);
+        ctx.font = '9px sans-serif';
+        ctx.fillText(role, 375, y + 11);
+        ctx.fillStyle = '#225b50';
+        ctx.fillText(period, 375, y + 21);
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return map;
+}
+
 const IslandMilestone = ({
     islandTexturePath,
     headingTexturePath,
@@ -274,6 +305,10 @@ const IslandMilestone = ({
 
     const islandTexture = useLoader(THREE.TextureLoader, islandTexturePath);
     islandTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const sign = useMemo(() => islandTexturePath.endsWith('island_exp.webp')
+        ? experienceSign(islandTexture) : null, [islandTexture, islandTexturePath]);
+    useEffect(() => () => sign?.dispose(), [sign]);
 
     const headingTexture = useLoader(THREE.TextureLoader, headingTexturePath);
     headingTexture.colorSpace = THREE.SRGBColorSpace;
@@ -352,7 +387,7 @@ const IslandMilestone = ({
                     <meshBasicMaterial
                         ref={islandMatRef}
                         color="#ffffff"
-                        map={islandTexture}
+                        map={sign || islandTexture}
                         transparent
                         side={THREE.DoubleSide}
                         depthWrite={false}

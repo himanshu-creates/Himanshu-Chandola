@@ -30,6 +30,7 @@ const HIMANSHU_INFO = {
     email: 'himanshuchandola.design@gmail.com'
 };
 
+import { projects as portfolio } from './src/projects.js';
 const PROJECTS = [
     {
         title: 'PahadGrow',
@@ -46,7 +47,10 @@ const PROJECTS = [
         url: 'https://maadunagirirental.in/',
         caseStudyUrl: 'https://maa-dunagiri-rental-product-case-st.vercel.app/',
         disciplines: ['UI/UX Design', 'Responsive Web Design', 'Frontend Development', 'Client Delivery']
-    }
+    },
+    ...portfolio.slice(2).map(project => ({
+        ...project, disciplines: ['UI/UX Design', 'Mobile Design']
+    }))
 ];
 
 const STUDIO_ITEMS = [
@@ -151,14 +155,14 @@ function buildLlmsTxt() {
     content += `- Bachelor of Computer Applications (BCA), Specialization: Full Stack Development, Devbhoomi Uttarakhand University.\n\n`;
 
     content += `## Professional Experience\n`;
-    content += `- UI/UX & Product Designer Intern at Pahadi Bhula Production (15 January – 15 June, 6 Months).\n\n`;
+    content += `- UI/UX & Product Designer Intern at Pahadi Phula Production (15 Jan 2026 – 25 Oct 2026).\n- Junior Product Designer Intern at TransOrg Analytics (15 Jul 2025 – 5 Jan 2026).\n\n`;
 
     content += `## Genuine Skills\n`;
     content += `${HIMANSHU_INFO.skills.join(', ')}\n\n`;
 
     content += `## Featured Case Studies\n`;
     PROJECTS.forEach(p => {
-        content += `- [${p.title}](${p.caseStudyUrl}): ${p.description} (Live: ${p.url})\n`;
+        content += `- [${p.title}](${p.caseStudyUrl || p.url}): ${p.description} ${p.caseStudyUrl ? '(Live: ' + p.url + ')' : ''}\n`;
     });
     content += `\n`;
 

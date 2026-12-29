@@ -20,7 +20,7 @@ const ROOMS = [
 const PIN_START_POSITION = { x: 50.5, y: 97 };
 
 const NavigationUI = () => {
-    const { currentRoom, isInRoom, requestExit, hasEntered, teleportTo, isTeleporting } = useScene();
+    const { overlayContent, currentRoom, isInRoom, requestExit, hasEntered, teleportTo, isTeleporting } = useScene();
     const { isMuted, toggleMute, globalVolume, setGlobalVolume } = useAudio();
     const { showTutorial, unlockAchievement } = useAchievements();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -216,6 +216,16 @@ const NavigationUI = () => {
 
     return (
         <div className="navigation-ui">
+            {hasEntered && !isTeleporting && !overlayContent && !isMenuOpen && !isUIHidden && (
+                <nav className="paper-shortcuts" aria-label="Portfolio shortcuts">
+                    {currentRoom === 'gallery' ? <>
+                        <button aria-label="Previous project" onClick={() => window.dispatchEvent(new CustomEvent('gallery-step', { detail: -1 }))}>←</button>
+                        <span>Projects</span>
+                        <button aria-label="Next project" onClick={() => window.dispatchEvent(new CustomEvent('gallery-step', { detail: 1 }))}>→</button>
+                    </> : !isInRoom && <button onClick={() => teleportTo('gallery')}>Projects</button>}
+                    <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé ↗</a>
+                </nav>
+            )}
             {/* Back Button - Only visible in rooms, hides up when clicked */}
             {hasEntered && isInRoom && (
                 <button

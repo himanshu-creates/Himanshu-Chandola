@@ -524,7 +524,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     fontSize: '0.75rem',
                                     fontWeight: 600
                                 }}>
-                                    📍 {content.location || 'Uttarakhand, India'}
+                                    {content.location || content.subtitle}
                                 </span>
                             </div>
 
@@ -554,36 +554,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     Stack:
                                 </span>
                                 <span style={{ fontSize: '0.82rem', color: '#1e293b', fontWeight: 600 }}>
-                                    Figma • React • Tailwind CSS • Responsive UI
+                                    {content.action ? 'Figma • Mobile UI' : 'Figma • React • Tailwind CSS • Responsive UI'}
                                 </span>
-                            </div>
-
-                            {/* Prompt Card: "Wanna explore how I designed it?" "Take a look at the case study." */}
-                            <div style={{
-                                marginTop: '0.4rem',
-                                padding: '0.9rem 1.1rem',
-                                background: '#f5f3ff',
-                                border: '1.5px dashed #8b5cf6',
-                                borderRadius: '10px',
-                                textAlign: 'center',
-                                ...getStaggerStyle(350)
-                            }}>
-                                <div style={{
-                                    fontFamily: "'Cabin Sketch', cursive, sans-serif",
-                                    fontWeight: 700,
-                                    fontSize: '1.2rem',
-                                    color: '#2e1065',
-                                    marginBottom: '0.2rem'
-                                }}>
-                                    "Wanna explore how I designed it?"
-                                </div>
-                                <div style={{
-                                    fontSize: '0.9rem',
-                                    color: '#7c3aed',
-                                    fontWeight: 600
-                                }}>
-                                    Take a look at the case study.
-                                </div>
                             </div>
 
                             {/* Two Separate Action Buttons */}
@@ -619,9 +591,9 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                                     }}
                                 >
-                                    VIEW LIVE PROJECT ↗
+                                    {content.action || 'View live project'} ↗
                                 </a>
-                                <a
+                                {content.caseStudyUrl && <a
                                     href={content.caseStudyUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -645,8 +617,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                         boxShadow: '0 2px 8px rgba(124, 58, 237, 0.25)'
                                     }}
                                 >
-                                    VIEW CASE STUDY ↗
-                                </a>
+                                    View case study ↗
+                                </a>}
                             </div>
                         </div>
                     ) : (content.layout === 'hobby_details' || content.category === 'BEYOND DESIGN' || content.id?.startsWith('hobby-')) ? (

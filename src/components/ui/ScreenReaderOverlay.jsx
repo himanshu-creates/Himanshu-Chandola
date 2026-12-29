@@ -1,5 +1,6 @@
+import { projects } from '../../projects';
 import { useScene } from '../../context/SceneContext';
-import { useGalleryProjects, useStudioContent, useAwards } from '../../hooks/useSanityData';
+import { useStudioContent, useAwards } from '../../hooks/useSanityData';
 import '../../styles/ScreenReaderOverlay.scss';
 
 /**
@@ -13,7 +14,7 @@ const ScreenReaderOverlay = () => {
     const { hasEntered, isInRoom, currentRoom, teleportTo, requestExit } = useScene();
     
     // Pobieranie danych do wygenerowania niewidocznego HTML-a dla SEO / robotów
-    const projects = useGalleryProjects();
+
     const studio = useStudioContent();
     const awards = useAwards();
 
@@ -77,7 +78,7 @@ const ScreenReaderOverlay = () => {
                         {currentRoom === 'about' && (
                             <div aria-label="About room content">
                                 <h3>About Himanshu Chandola</h3>
-                                <p>This room showcases my professional journey as a Product Designer &amp; UI/UX Designer, education at Devbhoomi Uttarakhand University (BCA Full Stack), 6-month internship at Pahadi Bhula Production, and genuine design and frontend development skills.</p>
+                                <p>This room showcases my professional journey as a Product Designer &amp; UI/UX Designer, education at Devbhoomi Uttarakhand University (BCA Full Stack), internships at Pahadi Phula Production (15 Jan – 25 Oct 2026) and TransOrg Analytics (15 Jul 2025 – 5 Jan 2026), and genuine design and frontend development skills.</p>
                                 
                                 {awards && (
                                     <section>
@@ -101,7 +102,7 @@ const ScreenReaderOverlay = () => {
                         {currentRoom === 'gallery' && (
                             <div aria-label="Gallery room content">
                                 <h3>Product Design Projects</h3>
-                                <p>Browse through my featured product design case studies: PahadGrow (community platform) and Maa Dunagiri Rental (local rental business). Each card features links to view the in-depth case study and visit the live website.</p>
+                                <p>Explore five projects, including two case studies, two Figma designs and a published app.</p>
                                 
                                 {projects && projects.length > 0 && (
                                     <ul>
@@ -110,7 +111,7 @@ const ScreenReaderOverlay = () => {
                                                 <h4>{p.title}</h4>
                                                 <p>{p.description}</p>
                                                 {p.caseStudyUrl && <p><a href={p.caseStudyUrl} target="_blank" rel="noopener noreferrer">View {p.title} Case Study</a></p>}
-                                                {p.url && <p><a href={p.url} target="_blank" rel="noopener noreferrer">Visit {p.title} Live Website</a></p>}
+                                                {p.url && <p><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title} — {p.action || 'Live website'}</a></p>}
                                             </li>
                                         ))}
                                     </ul>

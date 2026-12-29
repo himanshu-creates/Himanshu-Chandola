@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
+
 
 // --- Console Signature ---
 if (typeof window !== 'undefined') {
@@ -18,8 +18,16 @@ if (typeof window !== 'undefined') {
 }
 
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = document.getElementById('root')
+const compact = matchMedia('(max-width: 820px), (pointer: coarse) and (max-width: 1180px)')
+const params = new URLSearchParams(location.search)
+const mobile = params.get('view') === 'mobile' || (compact.matches && params.get('view') !== 'desktop')
+
+// Pick once per visit, so rotating a phone never resets the current room.
+if (mobile) {
+  import('./walk.js').then(({ startWalk }) => startWalk(root))
+} else {
+  import('./App.jsx').then(({ default: App }) => {
+    createRoot(root).render(<StrictMode><App /></StrictMode>)
+  })
+}

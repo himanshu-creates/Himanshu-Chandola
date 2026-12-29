@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1536" viewBox="0 0 512 1024">
+<rect width="512" height="1024" fill="#f8f4eb"/>
+<rect x="23" y="23" width="466" height="978" rx="14" fill="none" stroke="#22221f" stroke-width="3" stroke-dasharray="650 6 130 4"/>
+<g text-anchor="middle" fill="#22221f">
+<text x="256" y="117" font-family="serif" font-size="18">— 04 —</text>
+<text x="256" y="191" font-family="sans-serif" font-weight="900" font-size="44">ENNO DATING</text>
+<text x="256" y="234" font-family="serif" font-size="16" letter-spacing="3">SOCIAL DISCOVERY</text>
+<g fill="none" color="#22221f" stroke="#22221f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-12 209 500)"><rect x="109" y="352" width="196" height="272" rx="23"/><circle cx="200" cy="436" r="35"/><path d="M140 532q60-92 120 0m-120 45h106"/></g><g transform="rotate(13 318 505)"><rect x="218" y="379" width="180" height="260" rx="23" fill="#faf6ed"/><path d="M307 551C150 429 300 411 307 463 321 407 464 437 307 551" fill="currentColor"/><path d="M260 590h96"/></g></g>
+<text x="256" y="795" font-family="sans-serif" font-weight="bold" font-size="24">MOBILE APP DESIGN</text>
+<text x="256" y="838" font-family="serif" font-size="20">Explore in Figma</text>
+</g></svg>
