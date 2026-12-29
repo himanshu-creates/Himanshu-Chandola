@@ -24,7 +24,18 @@ const params = new URLSearchParams(location.search)
 const mobile = params.get('view') === 'mobile' || (compact.matches && params.get('view') !== 'desktop')
 
 // Pick once per visit, so rotating a phone never resets the current room.
-if (mobile) {
+function supportsWebGL() {
+  try {
+    const context = document.createElement('canvas').getContext('webgl2')
+    if (!context) return false
+    context.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
+
+if (mobile || !supportsWebGL()) {
   import('./walk.js').then(({ startWalk }) => startWalk(root))
 } else {
   import('./App.jsx').then(({ default: App }) => {

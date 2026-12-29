@@ -65,3 +65,19 @@ summary{padding-top:10px}
   .sheet,.track{transform:none!important}
   .arch i{display:none}
 }
+@media (max-width:380px) {
+  .actions{gap:8px;font-size:.85rem}
+  .actions a:first-child{padding:8px 12px}
+  .sheet{width:87%;padding:12px}
+  .contact>a{font-size:.83rem}
+  article p{font-size:.88rem}
+}
+@media (max-height:620px) {
+  .work h2{font-size:28px}
+  article img{height:11dvh}
+  .work .steps{padding:0}
+}
+@media (min-width:821px) {
+  nav{justify-content:center;gap:24px}
+  nav button{max-width:138px}
+}

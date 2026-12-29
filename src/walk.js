@@ -97,7 +97,9 @@ export function startWalk(root) {
     }
   }
   function updateSlide() {
-    slide = Math.max(0,Math.min(projects.length-1,Math.round(rail.scrollLeft/rail.clientWidth)))
+    const index = Math.max(0,Math.min(projects.length-1,Math.round(rail.scrollLeft/rail.clientWidth)))
+    if (index === slide && root.querySelector('output').textContent) return
+    slide = index
     prev.disabled = slide === 0
     next.disabled = slide === projects.length-1
     root.querySelector('output').textContent = (slide+1)+' / '+projects.length
@@ -121,7 +123,7 @@ export function startWalk(root) {
   })
   main.onscroll = refresh
   main.addEventListener('scrollend', () => {
-    if (location.pathname !== routes[room]) history.replaceState(null,'',routes[room]+location.search)
+    if (room >= 0 && location.pathname !== routes[room]) history.replaceState(null,'',routes[room]+location.search)
   })
   rail.onscroll = updateSlide
   window.addEventListener('popstate',followRoute)
