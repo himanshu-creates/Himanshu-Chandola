@@ -46,15 +46,17 @@ const EntranceDoors = ({
     const startZ = position[2] + 6;
     const approachZ = useRef(null);
     const entering = useRef(false);
+    const autoEnter = useRef(false);
 
     const walk = useRef({ x: 0, y: 0, phase: 0, stride: 0 });
-    // Only the entrance owns this short approach. Hand off to GSAP on click.
+    // Only the entrance owns this short approach. Hand off to GSAP on click or scroll arrival.
     useEffect(() => {
         if (isOpen) return;
         const canvas = gl.domElement;
         const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let wheelUntil = 0;
         const follow = (event) => {
-            if (event.pointerType !== 'mouse' || entering.current || motion.matches) return;
+            if (autoEnter.current || performance.now() < wheelUntil || event.pointerType !== 'mouse' || entering.current || motion.matches) return;
             const rect = canvas.getBoundingClientRect();
             const x = 2 * (event.clientX - rect.left) / rect.width - 1;
             const y = 1 - 2 * (event.clientY - rect.top) / rect.height;
@@ -67,18 +69,22 @@ const EntranceDoors = ({
         };
         const reset = () => {
             walk.current.x = walk.current.y = 0;
-            approachZ.current = startZ;
+            if (!autoEnter.current) approachZ.current = startZ;
         };
         canvas.addEventListener('pointermove', follow);
         canvas.addEventListener('pointerleave', reset);
         motion.addEventListener('change', reset);
         const approach = (event) => {
             if (entering.current || event.ctrlKey || event.metaKey || !event.deltaY) return;
+            wheelUntil = performance.now() + 500;
             const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
             approachZ.current = THREE.MathUtils.clamp(
                 (approachZ.current ?? camera.position.z) - event.deltaY * unit * 0.005,
                 nearZ, startZ
             );
+            // Only a forward wheel gesture can commit entry. Reverse scroll cancels it.
+            autoEnter.current = event.deltaY > 0 && approachZ.current <= nearZ + 0.001;
+            if (autoEnter.current) walk.current.x = walk.current.y = 0;
         };
         canvas.addEventListener('wheel', approach, { passive: true });
         return () => {
@@ -101,6 +107,7 @@ const EntranceDoors = ({
         pos.z = z;
         pos.x = damp(pos.x, step.x + Math.sin(step.phase) * step.stride * 0.03, 5, dt);
         pos.y = damp(pos.y, 0.2 + step.y + Math.sin(2 * step.phase) * step.stride * 0.045, 9, dt);
+        if (autoEnter.current && z <= nearZ + 0.08) enterGate();
     });
     const { unlockAchievement } = useAchievements();
 
@@ -313,6 +320,10 @@ const EntranceDoors = ({
     // Handle click
     const handleClick = (e) => {
         e.stopPropagation();
+        enterGate();
+    };
+
+    const enterGate = () => {
         if (entering.current || isOpen || isAnimating) return;
         entering.current = true;
 
