@@ -41,7 +41,32 @@ const EntranceDoors = ({
     const [isAnimating, setIsAnimating] = useState(false);
     const [isWindowHovered, setIsWindowHovered] = useState(false);
     const windowAvatarRef = useRef();
-    const { camera } = useThree();
+    const { camera, gl } = useThree();
+    const nearZ = position[2] + 4;
+    const startZ = position[2] + 6;
+    const approachZ = useRef(null);
+    const entering = useRef(false);
+
+    // Only the entrance owns this short approach. Hand off to GSAP on click.
+    useEffect(() => {
+        if (isOpen) return;
+        const canvas = gl.domElement;
+        const approach = (event) => {
+            if (entering.current || event.ctrlKey || event.metaKey || !event.deltaY) return;
+            const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+            approachZ.current = THREE.MathUtils.clamp(
+                (approachZ.current ?? camera.position.z) - event.deltaY * unit * 0.005,
+                nearZ, startZ
+            );
+        };
+        canvas.addEventListener('wheel', approach, { passive: true });
+        return () => canvas.removeEventListener('wheel', approach);
+    }, [camera, gl, isOpen, nearZ, startZ]);
+
+    useFrame((_, dt) => {
+        if (entering.current || approachZ.current === null) return;
+        camera.position.z = THREE.MathUtils.damp(camera.position.z, approachZ.current, 5, dt);
+    });
     const { unlockAchievement } = useAchievements();
 
     const [isMobile, setIsMobile] = useState(false);
@@ -253,7 +278,8 @@ const EntranceDoors = ({
     // Handle click
     const handleClick = (e) => {
         e.stopPropagation();
-        if (isOpen || isAnimating) return;
+        if (entering.current || isOpen || isAnimating) return;
+        entering.current = true;
 
         // Reset cursor immediately on transition start
         document.body.style.cursor = "auto";
