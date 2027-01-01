@@ -1,0 +1,239 @@
+// =============================================================================
+// SCROLL DISCOVERABILITY — Desktop-only minimal pencil-sketch cue
+// No containers, no pills, no glassmorphism.
+// =============================================================================
+
+.scroll-disc {
+    position: fixed;
+    left: 50%;
+    bottom: 44px;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.is-visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+    &.is-hidden {
+        opacity: 0;
+        transform: translateX(-50%) translateY(14px);
+    }
+
+    &__trigger {
+        pointer-events: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 4px 10px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: #1b1b19;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+
+        &:hover {
+            transform: translateY(2px);
+        }
+
+        &:focus-visible {
+            outline: 2px dashed #1b1b19;
+            outline-offset: 6px;
+            border-radius: 8px;
+        }
+    }
+
+    &.is-hidden &__trigger {
+        pointer-events: none;
+    }
+
+    &__mouse {
+        display: block;
+        overflow: visible;
+    }
+
+    &__wheel {
+        animation: scrollWheelLoop 1.9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+        transform-origin: center;
+    }
+
+    &__chevrons {
+        display: block;
+        margin-top: -2px;
+        overflow: visible;
+    }
+
+    &__chev--1 {
+        animation: chevronCascade 1.9s ease-in-out infinite;
+    }
+
+    &__chev--2 {
+        animation: chevronCascade 1.9s ease-in-out 0.22s infinite;
+    }
+
+    &__label {
+        margin-top: 2px;
+        font-family: 'Cabin Sketch', 'Caveat', cursive, sans-serif;
+        font-size: 1.02rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: #1b1b19;
+        white-space: nowrap;
+        text-shadow:
+            0 0 8px rgba(250, 248, 243, 0.98),
+            0 0 3px rgba(250, 248, 243, 1),
+            -1px -1px 0 rgba(250, 248, 243, 0.92),
+            1px -1px 0 rgba(250, 248, 243, 0.92),
+            -1px 1px 0 rgba(250, 248, 243, 0.92),
+            1px 1px 0 rgba(250, 248, 243, 0.92);
+    }
+
+    // Smart 5-second idle note: "There's more ahead!" + self-drawing arrow
+    &__idle {
+        position: absolute;
+        left: calc(50% + 76px);
+        bottom: 66px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        pointer-events: none;
+        opacity: 0;
+        transform: rotate(-5deg) translateY(6px);
+        transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+        &.is-active {
+            opacity: 1;
+            transform: rotate(-5deg) translateY(0);
+
+            .scroll-disc__draw-shaft {
+                animation: sketchDrawShaft 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            }
+
+            .scroll-disc__draw-head {
+                animation: sketchDrawHead 0.35s cubic-bezier(0.4, 0, 0.2, 1) 0.78s forwards;
+            }
+
+            .scroll-disc__draw-underline {
+                animation: sketchDrawUnderline 0.65s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+            }
+        }
+    }
+
+    &__idle-text {
+        font-family: 'Caveat', 'Cabin Sketch', cursive;
+        font-size: 1.55rem;
+        font-weight: 700;
+        line-height: 1;
+        color: #1f201e;
+        white-space: nowrap;
+        margin-left: 2px;
+        margin-bottom: -14px;
+        text-shadow:
+            0 0 10px rgba(250, 248, 243, 0.98),
+            -1px -1px 0 rgba(250, 248, 243, 0.95),
+            1px -1px 0 rgba(250, 248, 243, 0.95),
+            -1px 1px 0 rgba(250, 248, 243, 0.95),
+            1px 1px 0 rgba(250, 248, 243, 0.95);
+    }
+
+    &__idle-arrow {
+        display: block;
+        overflow: visible;
+    }
+
+    &__draw-shaft {
+        stroke-dashoffset: 120;
+    }
+
+    &__draw-head {
+        stroke-dashoffset: 40;
+    }
+
+    &__draw-underline {
+        stroke-dashoffset: 90;
+    }
+}
+
+@keyframes scrollWheelLoop {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    55% {
+        transform: translateY(10px);
+        opacity: 0.45;
+    }
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes chevronCascade {
+    0%, 100% {
+        opacity: 0.28;
+        transform: translateY(0);
+    }
+    50% {
+        opacity: 1;
+        transform: translateY(3px);
+    }
+}
+
+@keyframes sketchDrawShaft {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes sketchDrawHead {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes sketchDrawUnderline {
+    to { stroke-dashoffset: 0; }
+}
+
+// Keep comfortable spacing on compact desktop laptops (1280x720)
+@media (max-height: 760px) {
+    .scroll-disc {
+        bottom: 34px;
+
+        &__idle {
+            bottom: 58px;
+            left: calc(50% + 70px);
+        }
+
+        &__idle-text {
+            font-size: 1.4rem;
+        }
+    }
+}
+
+// Strict reduced-motion support
+@media (prefers-reduced-motion: reduce) {
+    .scroll-disc {
+        transition: opacity 0.2s ease;
+
+        &__wheel,
+        &__chev--1,
+        &__chev--2 {
+            animation: none;
+            opacity: 0.9;
+        }
+
+        &__idle.is-active {
+            .scroll-disc__draw-shaft,
+            .scroll-disc__draw-head,
+            .scroll-disc__draw-underline {
+                animation: none;
+                stroke-dashoffset: 0;
+            }
+        }
+    }
+}

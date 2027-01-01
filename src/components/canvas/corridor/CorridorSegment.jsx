@@ -8,6 +8,7 @@ import SegmentDoors from './SegmentDoors';
 import Avatar from './Avatar';
 import HeroText from './HeroText';
 import Doodles from './Doodles';
+import FloorGuidanceArrows from './FloorGuidanceArrows';
 import CorridorDecorations from './CorridorDecorations';
 
 /**
@@ -115,6 +116,9 @@ const CorridorSegment = ({
                 doorPositions={doors}
                 zClip={zClip}
             />
+
+            {/* === 3D FLOOR GUIDANCE ARROWS (desktop hero corridor only) === */}
+            {segmentIndex === 0 && <FloorGuidanceArrows />}
 
             {/* === WELCOME AREA (Start of segment) - MOVED CLOSER === */}
             <group position={[0, 0, zOffset - 2]}>

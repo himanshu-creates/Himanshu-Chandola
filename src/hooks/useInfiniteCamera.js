@@ -66,7 +66,7 @@ const useInfiniteCamera = ({
     const MIN_CORRIDOR_Z = -66.2;
 
     // Store last known mouse position (normalized -1 to 1)
-    const lastMousePos = useRef({ x: 0, y: 0 });
+    const lastBroadcastZ = useRef(null);
 
     // Update enabled refs
     useLayoutEffect(() => {
@@ -164,8 +164,21 @@ const useInfiniteCamera = ({
         }
     }, [scrollSpeed, MAX_SWIPE_GLANCE, unlockAchievement]);
 
+    // Allow clicking the desktop scroll indicator to glide smoothly down the corridor
+    useEffect(() => {
+        const handleAdvance = (e) => {
+            if (!scrollEnabledRef.current || cameraOverride.current) return;
+            const requestedZ = typeof e.detail?.targetZ === 'number' ? e.detail.targetZ : -1.8;
+            targetZ.current = Math.max(MIN_CORRIDOR_Z, requestedZ);
+            unlockAchievement('corridor_explore');
+        };
+        window.addEventListener('corridor-advance', handleAdvance);
+        return () => window.removeEventListener('corridor-advance', handleAdvance);
+    }, [MIN_CORRIDOR_Z, unlockAchievement]);
+
     // Handle mouse parallax (desktop) - ALWAYS tracks mouse position
     // but only applies to targetParallax when enabled
+    const lastMousePos = useRef({ x: 0, y: 0 });
     const handleMouseMove = useCallback((e) => {
         // Always track mouse position for smooth transition when enabled
         const normalizedX = (e.clientX / window.innerWidth) * 2 - 1;
@@ -330,6 +343,13 @@ const useInfiniteCamera = ({
             // Smooth Z movement - clamped at final destination
             currentZ.current = THREE.MathUtils.lerp(currentZ.current, targetZ.current, smoothing);
             if (currentZ.current < MIN_CORRIDOR_Z) currentZ.current = MIN_CORRIDOR_Z;
+
+            // Broadcast rounded Z position so the desktop scroll indicator fades/restores cleanly
+            const roundedZ = Math.round(currentZ.current * 10) / 10;
+            if (roundedZ !== lastBroadcastZ.current) {
+                lastBroadcastZ.current = roundedZ;
+                window.dispatchEvent(new CustomEvent('corridor-scroll-z', { detail: roundedZ }));
+            }
 
             // Auto-glance proximity check
             targetGlance.current = calculateGlance(currentZ.current, currentSegment.current);

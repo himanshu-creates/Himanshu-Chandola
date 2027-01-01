@@ -11,6 +11,7 @@ import { PerformanceProvider, usePerformance } from './context/PerformanceContex
 import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
 import ProjectsControls from './components/ui/ProjectsControls';
+import ScrollDiscoverability from './components/ui/ScrollDiscoverability';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import AIChatModal from './components/ui/AIChatModal';
@@ -205,6 +206,7 @@ function AppContent() {
             <>
               <NavigationUI />
               <ProjectsControls />
+              <ScrollDiscoverability />
               <GlobalOverlay />
               <PaperTransition />
               <ScreenReaderOverlay />
