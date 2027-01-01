@@ -36,7 +36,7 @@ function supportsWebGL() {
 }
 
 if (mobile || !supportsWebGL()) {
-  import('./walk.js').then(({ startWalk }) => startWalk(root))
+  import('./mobile/mountMobile.jsx').then(({ mountMobile }) => mountMobile(root))
 } else {
   import('./App.jsx').then(({ default: App }) => {
     createRoot(root).render(<StrictMode><App /></StrictMode>)
