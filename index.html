@@ -12,10 +12,10 @@
   <!-- SEO Meta Tags -->
   <title>Himanshu Chandola | Product Designer &amp; UI/UX Designer Portfolio</title>
   <meta name="description"
-    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore user-centered design case studies including PahadGrow and Maa Dunagiri Rental." />
+    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore 6 featured projects including PahadGrow, Maa Dunagiri Rental, Jatrigo, Enno Dating, Money Code Quest, and HealthNest." />
   <meta name="author" content="Himanshu Chandola" />
   <meta name="keywords"
-    content="Himanshu Chandola, Product Designer, UI/UX Designer, User Experience, User Interface Design, Figma, Prototyping, Wireframing, User Research, Frontend Development, Uttarakhand, PahadGrow, Maa Dunagiri Rental" />
+    content="Himanshu Chandola, Product Designer, UI/UX Designer, User Experience, User Interface Design, Figma, Prototyping, Wireframing, User Research, Frontend Development, Gurugram, PahadGrow, Maa Dunagiri Rental, HealthNest" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://himanshuchandola.com/" />
 
@@ -23,7 +23,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Himanshu Chandola | Product Designer &amp; UI/UX Designer Portfolio" />
   <meta property="og:description"
-    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore user-centered design case studies including PahadGrow and Maa Dunagiri Rental." />
+    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore 6 featured projects including PahadGrow, Maa Dunagiri Rental, and HealthNest." />
   <meta property="og:url" content="https://himanshuchandola.com/" />
   <meta property="og:site_name" content="Himanshu Chandola Portfolio" />
   <meta property="og:image" content="/og-image.webp" />
@@ -35,7 +35,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Himanshu Chandola | Product Designer &amp; UI/UX Designer Portfolio" />
   <meta name="twitter:description"
-    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore user-centered design case studies including PahadGrow and Maa Dunagiri Rental." />
+    content="Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore 6 featured projects including PahadGrow, Maa Dunagiri Rental, and HealthNest." />
   <meta name="twitter:image" content="/og-image.webp" />
 
   <!-- Google Fonts: Hand-drawn + Primary -->
@@ -58,6 +58,37 @@
       white-space: nowrap !important;
       border: 0 !important;
     }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4efe4;
+    }
+
+    .boot-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #f4efe4 url('/textures/paper-texture.webp') center/cover no-repeat;
+      color: #181a18;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .boot-loader__ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px dashed #181a18;
+      animation: bootSpin 2.4s linear infinite;
+    }
+
+    @keyframes bootSpin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 
@@ -72,7 +103,7 @@
     <nav aria-label="Main Navigation">
       <ul>
         <li><a href="/">Home (Corridor)</a></li>
-        <li><a href="/gallery">Gallery &amp; Case Studies</a></li>
+        <li><a href="/projects">Projects &amp; Case Studies</a></li>
         <li><a href="/about">About Himanshu (Story, Education &amp; Skills)</a></li>
         <li><a href="/contact">Contact &amp; Connect</a></li>
       </ul>
@@ -118,16 +149,16 @@
         <section>
           <h3>Professional Experience</h3>
           <p>
-            <strong>Pahadi Phula Production</strong><br />
-            Role: <strong>UI/UX &amp; Product Designer Intern</strong><br />
-            Duration: <strong>15 January 2026 – 25 October 2026</strong><br />
-            Contributions: Collaborated on product user flows, wireframes, design systems, and responsive interactive prototypes in Figma.
+            <strong>Pahadi Bhula Production</strong><br />
+            Role: <strong>UI/UX &amp; Product Designer (Full-time)</strong><br />
+            Duration: <strong>15 January 2026 – 25 December 2026</strong><br />
+            Contributions: Designed user flows, wireframes, and responsive interfaces using Figma. Worked on visual hierarchy, interaction design, and design-to-development collaboration.
           </p>
           <p><strong>TransOrg Analytics</strong><br>
-            Junior Product Designer Intern • 15 July 2025 – 5 January 2026<br>
-            Refined wireframes and interface designs through product iterations.
+            Junior Product Designer (Internship) • 15 July 2025 – 5 January 2026<br>
+            Contributed to product design, interface design, wireframing, and UX improvements.
           </p>
-          <p><a href="/resume.pdf">View résumé (PDF)</a>
+          <p><a href="/resume.pdf" download="Himanshu-Chandola-Resume.pdf">Download résumé (PDF)</a>
           </p>
         </section>
         <section>
@@ -140,9 +171,9 @@
         </section>
       </article>
 
-      <article id="gallery-projects">
+      <article id="projects">
         <header>
-          <h2>The Gallery: Featured Product Case Studies</h2>
+          <h2>Projects: Featured Product Case Studies</h2>
         </header>
         <p>
           Explore my end-to-end product design case studies below:
@@ -176,6 +207,7 @@
             </p></section><section><h3>Jatrigo</h3><p>A ride booking experience covering pickup, destination selection and the trip journey. <a href="https://www.figma.com/design/YJwxiHJ9A4RDwawVv2wSkN/Jatrigo?t=tJNqwMJtKLBXVKdb-0">View in Figma</a>
             </p></section><section><h3>Enno Dating</h3><p>A dating app design exploring how people introduce themselves, discover profiles and connect. <a href="https://www.figma.com/design/I6YVO8HUo5hyPJCQjdQmgF/Enno-Dating?t=H21YqsT4DSErs03m-0">View in Figma</a>
             </p></section><section><h3>Money Code Quest</h3><p>I designed chapter progression and unlockable activities to help children practise money skills through play. <a href="https://play.google.com/store/apps/details?id=com.moneycodelab.moneycodequest">Google Play</a>
+            </p></section><section><h3>Project 06 — HealthNest</h3><p>HealthNest is a healthcare platform concept designed to simplify digital healthcare journeys, including prescription review, medicine ordering and checkout. The project focuses on clear information hierarchy, accessible interfaces and intuitive patient experiences. <a href="https://www.figma.com/design/jUCHQ0DSm9lUlEARVRJefq/healthnest-hospital-medical-health-care-figma-website-template">View in Figma</a>
           </p>
         </section>
       </article>
@@ -197,7 +229,7 @@
               <strong>WhatsApp:</strong> <a href="https://wa.me/918171182424" target="_blank" rel="noopener noreferrer">+91 81711 82424</a> — Let's talk.
             </li>
             <li>
-              <strong>Gmail:</strong> <a href="mailto:himanshuchandola.design@gmail.com">himanshuchandola.design@gmail.com</a> — Send an email.
+              <strong>Gmail:</strong> <a href="mailto:himanshuchandola61@gmail.com">himanshuchandola61@gmail.com</a> — Send an email.
             </li>
           </ul>
         </section>
@@ -210,7 +242,12 @@
     Please enable JavaScript to experience the interactive 3D portfolio of Himanshu Chandola (Product Designer &amp; UI/UX Designer).
   </noscript>
 
-  <div id="root"></div>
+  <div id="root">
+    <div class="boot-loader" aria-label="Loading portfolio">
+      <div class="boot-loader__ring"></div>
+      <span style="font-size:0.85rem;font-weight:600;letter-spacing:0.04em;opacity:0.78;">Loading portfolio…</span>
+    </div>
+  </div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

@@ -277,6 +277,23 @@ export default function MobileEntrance({ onEnter, isExiting }) {
             style={{ transform: `scaleX(${p})` }}
           />
         </div>
+        <p className="m-entrance__desktop-note">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M2 19h20" />
+          </svg>
+          <span>For the best experience, explore this portfolio on a desktop or laptop.</span>
+        </p>
       </div>
     </div>
   );

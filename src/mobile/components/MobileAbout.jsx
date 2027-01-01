@@ -32,7 +32,7 @@ export default function MobileAbout() {
               <li key={item.id} className="m-timeline__item">
                 <span className="m-timeline__dot" aria-hidden="true" />
                 <div className="m-timeline__card">
-                  <span className="m-timeline__date">{item.period}</span>
+                  <span className="m-timeline__date">{item.period}{item.type ? ` · ${item.type}` : ''}</span>
                   <h4 className="m-timeline__company">{item.company}</h4>
                   <p className="m-timeline__role">{item.role}</p>
                   <p className="m-timeline__desc">{item.summary}</p>

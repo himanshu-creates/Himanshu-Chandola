@@ -104,8 +104,8 @@ const PaperMaterial = forwardRef(({ color = '#e0e0e0', roughness = 0.6, map, sid
                 
                 diffuseColor *= sampledDiffuseColor;
                 
-                // Slight brightness boost for readability
-                diffuseColor.rgb *= 1.4;
+                // Balanced brightness for crisp paper borders & dark ink readability
+                diffuseColor.rgb *= 1.06;
             #endif
             `
         );

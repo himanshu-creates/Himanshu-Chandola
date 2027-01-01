@@ -1,7 +1,7 @@
 import './walk.css'
 import { projects } from './projects.js'
 
-const routes = ['/', '/gallery', '/about', '/contact']
+const routes = ['/', '/projects', '/about', '/contact']
 const names = ['Home', 'Projects', 'About', 'Contact']
 const external = (url, text) =>
   `<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`
@@ -9,7 +9,7 @@ const external = (url, text) =>
 function card(project, i) {
   return `<article aria-label="${i+1} of ${projects.length}">
     <img alt="" src="${project.front}" width="80" height="160">
-    <div><small>PROJECT 0${i+1} / 05</small>
+    <div><small>PROJECT ${String(i + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}</small>
     <h3>${project.title}</h3>
     <p>${project.description}</p>
     <div class="actions">
@@ -46,14 +46,14 @@ export function startWalk(root) {
       </div></section>
       <section><div class="sheet about">
         <h2>Experience</h2>
-        <small>15 JAN 2026 – 25 OCT 2026</small>
-        <h3>Pahadi Phula Production</h3>
-        <strong>UI/UX &amp; Product Designer Intern</strong>
-        <p>I mapped user flows and designed responsive screens in Figma, working with developers on interactions.</p>
-        <small>15 JUL 2025 – 5 JAN 2026</small>
+        <small>15 JAN 2026 – 25 DEC 2026 · FULL-TIME</small>
+        <h3>Pahadi Bhula Production</h3>
+        <strong>UI/UX &amp; Product Designer</strong>
+        <p>Designed user flows, wireframes, and responsive interfaces using Figma, focusing on visual hierarchy, interaction design, and design-to-development collaboration.</p>
+        <small>15 JUL 2025 – 5 JAN 2026 · INTERNSHIP</small>
         <h3>TransOrg Analytics</h3>
-        <strong>Junior Product Designer Intern</strong>
-        <p>I refined wireframes and interfaces across product iterations.</p>
+        <strong>Junior Product Designer</strong>
+        <p>Contributed to product design, interface design, wireframing, and UX improvements across iterations.</p>
         <small>BCA · 2023 – 2026</small>
         <p>Dev Bhoomi Uttarakhand University</p>
         <details><summary>Skills &amp; beyond design</summary>
@@ -66,7 +66,7 @@ export function startWalk(root) {
         <a href="mailto:himanshuchandola61@gmail.com">himanshuchandola61@gmail.com</a>
         <div class="actions">${external('https://www.linkedin.com/in/himanshu-chandola-1b80a3292/', 'LinkedIn')}
         ${external('https://wa.me/918171182424','WhatsApp')}</div>
-        <a download="Himanshu-Chandola.pdf" href="/resume.pdf">Download résumé ↓</a>
+        <a download="Himanshu-Chandola-Resume.pdf" href="/resume.pdf">Download résumé ↓</a>
       </div></section>
     </main>
     <nav aria-label="Rooms">${names.map((n,i)=>`<button data-room="${i}">${n}</button>`).join('')}</nav>`
@@ -109,7 +109,7 @@ export function startWalk(root) {
   }
   function followRoute() {
     const path = location.pathname.replace(/\/$/,'') || '/'
-    go(path === '/studio' ? 2 : Math.max(0,routes.indexOf(path)), true)
+    go(path === '/studio' ? 2 : path === '/gallery' ? 1 : Math.max(0,routes.indexOf(path)), true)
     if (path === '/studio') root.querySelector('details').open = true
     refresh()
   }

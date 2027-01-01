@@ -757,33 +757,3 @@
         width: 100%;
     }
 }
-
-.paper-shortcuts {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    background: #fffcf4;
-    color: #232323;
-    border: 1px solid;
-    border-radius: 0 0 12px 12px;
-    pointer-events: auto;
-    font: bold 16px system-ui, sans-serif;
-    a, button {
-        display: grid;
-        place-items: center;
-        background: none;
-        border: none;
-        color: inherit;
-        font: inherit;
-        min-height: 44px;
-        min-width: 44px;
-        padding: 0 14px;
-        cursor: pointer;
-        text-decoration: none;
-        &:hover, &:focus-visible { text-decoration: underline; color: #1a5549; }
-    }
-    a { border-left: 1px dotted; }
-}

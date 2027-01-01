@@ -240,7 +240,7 @@ const HeroText = ({ position = [0, -0.1, -0.5] }) => {
                     maxWidth={0.92}
                     textAlign="center"
                 >
-                    Pahadi Bhula Production – 6 Months Internship
+                    Pahadi Bhula Production – Full-time (2026)
                 </Text>
 
                 {/* --- CHATBOT ENTRY POINT ("TALK TO MY CLONE ↗") --- */}
@@ -380,7 +380,12 @@ const HeroText = ({ position = [0, -0.1, -0.5] }) => {
                         onPointerOut={handlePointerOut}
                         onClick={(e) => {
                             e.stopPropagation();
-                            window.open('/resume.pdf', '_blank');
+                            const link = document.createElement('a');
+                            link.href = '/resume.pdf';
+                            link.download = 'Himanshu-Chandola-Resume.pdf';
+                            link.target = '_blank';
+                            link.rel = 'noopener noreferrer';
+                            link.click();
                         }}
                     >
                         <mesh>

@@ -210,39 +210,39 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
             <Text
                 ref={quote1Ref}
                 position={[0, 0.3, 0.1]}
-                fontSize={0.28}
+                fontSize={0.26}
                 color="#444444"
                 anchorX="center"
                 anchorY="middle"
                 font="/fonts/CabinSketch-Regular.ttf"
             >
-                "I'm Himanshu, a Product Designer and UI/UX Designer who enjoys creating
+                "Hi, I'm Himanshu, a Product and UI/UX Designer with a background
             </Text>
 
             {/* Bio / Quote Line 2 */}
             <Text
                 ref={quote2Ref}
                 position={[0, -0.15, 0.1]}
-                fontSize={0.28}
+                fontSize={0.26}
                 color="#444444"
                 anchorX="center"
                 anchorY="middle"
                 font="/fonts/CabinSketch-Regular.ttf"
             >
-                meaningful, intuitive and user-friendly digital experiences.
+                in full-stack development. I turn complex problems into simple,
             </Text>
 
             {/* Bio / Quote Line 3 */}
             <Text
                 ref={quote3Ref}
                 position={[0, -0.6, 0.1]}
-                fontSize={0.28}
+                fontSize={0.26}
                 color="#444444"
                 anchorX="center"
                 anchorY="middle"
                 font="/fonts/CabinSketch-Regular.ttf"
             >
-                I love exploring ideas, solving problems and turning them into thoughtful designs."
+                thoughtful digital experiences that are intuitive and practical to build."
             </Text>
         </group>
     );
@@ -273,8 +273,8 @@ function experienceSign(source) {
     ctx.strokeRect(251, 222, 248, 83);
     ctx.textAlign = 'center';
     for (const [y, name, role, period] of [
-        [235, 'Pahadi Phula Production', 'UI/UX & Product Designer Intern', '15 Jan 2026 – 25 Oct 2026'],
-        [275, 'TransOrg Analytics', 'Junior Product Designer Intern', '15 Jul 2025 – 5 Jan 2026']
+        [235, 'Pahadi Bhula Production', 'UI/UX & Product Designer · Full-time', '15 Jan 2026 – 25 Dec 2026'],
+        [275, 'TransOrg Analytics', 'Junior Product Designer · Internship', '15 Jul 2025 – 5 Jan 2026']
     ]) {
         ctx.fillStyle = '#222';
         ctx.font = 'bold 11px sans-serif';

@@ -10,6 +10,7 @@ import { initAudio } from './utils/audioManager';
 import { PerformanceProvider, usePerformance } from './context/PerformanceContext';
 import { SceneProvider, useScene } from './context/SceneContext';
 import NavigationUI from './components/ui/NavigationUI';
+import ProjectsControls from './components/ui/ProjectsControls';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import AIChatModal from './components/ui/AIChatModal';
@@ -17,11 +18,13 @@ import { useDocumentMeta } from './hooks/useDocumentMeta';
 import posthog from 'posthog-js';
 import { loadSanityData } from './hooks/useSanityData';
 
-// Initialize PostHog
-posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
-  api_host: import.meta.env.VITE_POSTHOG_HOST,
-  person_profiles: 'identified_only', // or 'always' to create profiles for anonymous users as well
-});
+// Initialize PostHog only when a project key is configured
+if (import.meta.env.VITE_POSTHOG_KEY) {
+  posthog.init(import.meta.env.VITE_POSTHOG_KEY, {
+    api_host: import.meta.env.VITE_POSTHOG_HOST,
+    person_profiles: 'identified_only',
+  });
+}
 
 // Lazy load the heavy 3D experience
 const Experience = lazy(() => import('./components/canvas/Experience'));
@@ -113,20 +116,19 @@ const PaperSceneBackground = () => {
 };
 
 // Bridge component to use hooks inside SceneProvider
-// Handles dynamic meta tags + deep link auto-teleport
-function DocumentMetaBridge() {
+// Handles dynamic meta tags + deep link auto-enter & teleport
+function DocumentMetaBridge({ isLoaded }) {
   useDocumentMeta();
 
-  const { initialRoom, deeplinkHandled, hasEntered, teleportTo, markEntered } = useScene();
+  const { initialRoom, deeplinkHandled, teleportTo, markEntered } = useScene();
 
-  // Deep linking: if user lands on e.g. /gallery, auto-teleport after scene loads
+  // Deep linking: if user lands directly on e.g. /projects (or /gallery), enter and open that room once loaded
   useEffect(() => {
-    if (initialRoom && hasEntered && !deeplinkHandled.current) {
-      deeplinkHandled.current = true;
-      // Small delay to let the corridor render first
-      setTimeout(() => teleportTo(initialRoom), 300);
-    }
-  }, [initialRoom, hasEntered, teleportTo, deeplinkHandled]);
+    if (!isLoaded || !initialRoom || deeplinkHandled.current) return;
+    deeplinkHandled.current = true;
+    markEntered();
+    setTimeout(() => teleportTo(initialRoom), 450);
+  }, [isLoaded, initialRoom, teleportTo, markEntered, deeplinkHandled]);
 
   return null;
 }
@@ -152,7 +154,7 @@ function AppContent() {
   return (
     <AudioProvider>
       <SceneProvider>
-        <DocumentMetaBridge />
+        <DocumentMetaBridge isLoaded={isLoaded} />
         <GlobalAudioEnabler />
         <div className="app">
           {/* Full screen 3D Canvas */}
@@ -202,6 +204,7 @@ function AppContent() {
           {isLoaded && (
             <>
               <NavigationUI />
+              <ProjectsControls />
               <GlobalOverlay />
               <PaperTransition />
               <ScreenReaderOverlay />

@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
+import { useRef, useState, useMemo, useEffect, useCallback, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
@@ -35,10 +35,16 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
 import { projects as activeProjects } from '../../../../projects';
 
 const PROJECT_COUNT = activeProjects.length;
-const cardX = index => (index - (PROJECT_COUNT - 1) / 2) * 3.3;
+const GAP = 2.6;
+const CARD_WIDTH = 1.44;
+const CARD_HEIGHT = 2.88; // Exact 1:2 portrait ratio matching all 1024x2048 cover textures
+const LOCAL_BASE_Y = -1.46;
+const cardX = index => (index - (PROJECT_COUNT - 1) / 2) * GAP;
 const clampScroll = x => THREE.MathUtils.clamp(x, cardX(0), cardX(PROJECT_COUNT - 1));
-
-const GAP = 3.3;
+const indexFromScroll = x => {
+    const raw = x / GAP + (PROJECT_COUNT - 1) / 2;
+    return THREE.MathUtils.clamp(Math.round(raw), 0, PROJECT_COUNT - 1);
+};
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
@@ -63,12 +69,14 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [effectiveVolume]);
 
     const groupRef = useRef();
-    const [scrollOffset, setScrollOffset] = useState(0);
-    const targetScroll = useRef(cardX(0) + 1.65);
-    const currentScroll = useRef(cardX(0) + 1.65);
+    const [activeIndex, setActiveIndex] = useState(0);
+    const targetScroll = useRef(cardX(0));
+    const currentScroll = useRef(cardX(0));
     const [selectedCard, setSelectedCard] = useState(null);
     const [globalIsAnimating, setGlobalIsAnimating] = useState(false);
     const cardRefs = useRef([]);
+    const snapTimerRef = useRef(null);
+    const dragStateRef = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
 
     useEffect(() => {
         if (isExiting || isTeleporting) {
@@ -123,7 +131,12 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [showRoom, isWarmup, isTeleporting]);
 
     const handleCardClick = async (clickedIndex) => {
-        if (globalIsAnimating || isTransitioning) return;
+        if (globalIsAnimating || isTransitioning || dragStateRef.current.moved) return;
+
+        if (Math.abs(clickedIndex - activeIndex) > 0 && selectedCard === null) {
+            setActiveIndex(clickedIndex);
+            scrollToIndex(clickedIndex);
+        }
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
@@ -266,73 +279,157 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         });
     }, [activeProjects, projectTextures, paintedTextures, backTextureRaw, overlayTextureRaw, canHover]);
 
+    // Notify DOM ProjectsControls when activeIndex changes
+    useEffect(() => {
+        if (!isWarmup && showRoom) {
+            window.dispatchEvent(new CustomEvent('gallery-active-change', { detail: activeIndex }));
+        }
+    }, [activeIndex, isWarmup, showRoom]);
+
     // Function to scroll to a specific project index
-    const scrollToIndex = (index, onComplete) => {
-        const finalTarget = cardX(index);
+    const scrollToIndex = useCallback((index, onComplete) => {
+        const clamped = THREE.MathUtils.clamp(index, 0, PROJECT_COUNT - 1);
+        const finalTarget = cardX(clamped);
+        setActiveIndex(clamped);
+        if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+
+        gsap.killTweensOf(targetScroll);
+        gsap.killTweensOf(currentScroll);
 
         gsap.to(targetScroll, {
             current: finalTarget,
-            duration: 0.5,
+            duration: 0.55,
             ease: 'power2.inOut'
         });
 
         gsap.to(currentScroll, {
             current: finalTarget,
-            duration: 0.5,
+            duration: 0.55,
             ease: 'power2.inOut',
             onComplete: onComplete
         });
-    };
+    }, []);
 
-    // --- INTERACTION ---
-    const lastTouchX = useRef(0);
+    const scheduleSnap = useCallback(() => {
+        if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+        snapTimerRef.current = setTimeout(() => {
+            const nearest = indexFromScroll(targetScroll.current);
+            setActiveIndex(nearest);
+            targetScroll.current = cardX(nearest);
+        }, 200);
+    }, []);
+
+    useEffect(() => () => {
+        if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    }, []);
+
+    // --- INTERACTION (Wheel, Trackpad Horizontal, Mouse Drag, Touch Swipe, Keyboard) ---
     useEffect(() => {
-        // Observers enable us to normalize wheel, touch, and pointer events
-        const scrollObserver = Observer.create({
-            target: window,
-            type: "wheel,touch,pointer",
-            wheelSpeed: -1,
-            onWheel: (e) => {
-                if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
-                const orig = e.event;
-                orig.preventDefault();
-                targetScroll.current = clampScroll(targetScroll.current + orig.deltaY * 0.003);
-            },
-            onPress: (e) => {
-                if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
-                const orig = e.event;
-                if (orig.touches && orig.touches.length === 1) {
-                    lastTouchX.current = orig.touches[0].clientX;
+        if (!showRoom || isWarmup) return;
+
+        const onWheel = (e) => {
+            if (selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (e.target?.closest?.('[data-gallery-controls], .global-overlay-wrapper, .map-panel, .audio-panel, .games-panel')) return;
+            e.preventDefault();
+            const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            const next = clampScroll(targetScroll.current + delta * 0.0042);
+            targetScroll.current = next;
+            setActiveIndex(indexFromScroll(next));
+            scheduleSnap();
+        };
+
+        const onPointerDown = (e) => {
+            if (selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (e.target?.closest?.('button, a, [data-gallery-controls], .navigation-ui, .global-overlay-wrapper')) return;
+            dragStateRef.current = {
+                active: true,
+                startX: e.clientX,
+                startScroll: targetScroll.current,
+                moved: false
+            };
+        };
+
+        const onPointerMove = (e) => {
+            if (!dragStateRef.current.active) return;
+            const dx = dragStateRef.current.startX - e.clientX;
+            if (Math.abs(dx) > 6) dragStateRef.current.moved = true;
+            const next = clampScroll(dragStateRef.current.startScroll + dx * 0.0065);
+            targetScroll.current = next;
+            setActiveIndex(indexFromScroll(next));
+        };
+
+        const onPointerUp = () => {
+            if (!dragStateRef.current.active) return;
+            const didMove = dragStateRef.current.moved;
+            dragStateRef.current.active = false;
+            if (didMove) {
+                scheduleSnap();
+                setTimeout(() => { dragStateRef.current.moved = false; }, 60);
+            }
+        };
+
+        const move = (event) => {
+            if (selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (event.type === 'keydown' && (event.target.closest?.('input,textarea,[contenteditable]') || event.altKey || event.metaKey || event.ctrlKey)) return;
+            if (event.type === 'keydown') {
+                if (event.key === 'Home') {
+                    event.preventDefault();
+                    scrollToIndex(0);
+                    return;
                 }
-            },
-            onDrag: (e) => {
-                if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
-                const orig = e.event;
-                if (orig.touches && orig.touches.length === 1) {
-                    const deltaX = lastTouchX.current - orig.touches[0].clientX;
-                    lastTouchX.current = orig.touches[0].clientX;
-                    targetScroll.current = clampScroll(targetScroll.current + deltaX * 0.006);
+                if (event.key === 'End') {
+                    event.preventDefault();
+                    scrollToIndex(PROJECT_COUNT - 1);
+                    return;
+                }
+                if (event.key === 'Enter' && !event.target?.closest?.('button, a')) {
+                    event.preventDefault();
+                    handleCardClick(activeIndex);
+                    return;
                 }
             }
-        });
-
-        const move = event => {
-            if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
-            if (event.type === 'keydown' && (event.target.closest?.('input,textarea,[contenteditable]') || event.altKey)) return;
-            const step = event.type === 'gallery-step' ? event.detail : ({ArrowRight: 1, ArrowLeft: -1})[event.key];
-            if (step) targetScroll.current = clampScroll(targetScroll.current + step * 3.3);
+            const step = event.type === 'gallery-step'
+                ? event.detail
+                : ({ ArrowRight: 1, ArrowLeft: -1 })[event.key];
+            if (step) {
+                const nextIdx = THREE.MathUtils.clamp(indexFromScroll(targetScroll.current) + step, 0, PROJECT_COUNT - 1);
+                scrollToIndex(nextIdx);
+            }
         };
+
+        const handleGoto = (event) => {
+            if (selectedCard !== null || globalIsAnimating || isTransitioning || overlayContent) return;
+            if (typeof event.detail === 'number') scrollToIndex(event.detail);
+        };
+        const handleOpenActive = (event) => {
+            const idx = typeof event.detail === 'number' ? event.detail : activeIndex;
+            handleCardClick(idx);
+        };
+
+        window.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
         window.addEventListener('gallery-step', move);
+        window.addEventListener('gallery-goto', handleGoto);
+        window.addEventListener('gallery-open-active', handleOpenActive);
         window.addEventListener('keydown', move);
         return () => {
+            window.removeEventListener('wheel', onWheel);
+            window.removeEventListener('pointerdown', onPointerDown);
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerUp);
             window.removeEventListener('gallery-step', move);
+            window.removeEventListener('gallery-goto', handleGoto);
+            window.removeEventListener('gallery-open-active', handleOpenActive);
             window.removeEventListener('keydown', move);
-            scrollObserver.kill();
         };
-    }, [showRoom, selectedCard, globalIsAnimating, isTransitioning, overlayContent]);
+    }, [showRoom, isWarmup, selectedCard, globalIsAnimating, isTransitioning, overlayContent, activeIndex, scrollToIndex, scheduleSnap]);
 
     useFrame((state, delta) => {
-        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, Math.min(1, delta * 5));
+        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, Math.min(1, delta * 7));
     });
 
     // --- GEOMETRY & MATERIALS ---
@@ -396,11 +493,11 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     const curve = useMemo(() => {
         return new THREE.CatmullRomCurve3([
-            new THREE.Vector3(-16, 3.5, -6),
-            new THREE.Vector3(-8, 2.5, -4.5),
-            new THREE.Vector3(0, 1.8, -3),
-            new THREE.Vector3(8, 2.5, -4.5),
-            new THREE.Vector3(16, 3.5, -6),
+            new THREE.Vector3(-22, 2.8, -5.6),
+            new THREE.Vector3(-11, 2.35, -4.1),
+            new THREE.Vector3(0, 2.05, -2.9),
+            new THREE.Vector3(11, 2.35, -4.1),
+            new THREE.Vector3(22, 2.8, -5.6),
         ]);
     }, []);
 
@@ -723,7 +820,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     }
                 });
 
-                const localBaseY = -1.25;
+                const localBaseY = LOCAL_BASE_Y;
 
                 timeline.to(paperRef.current.position, {
                     y: localBaseY + 0.6,
@@ -810,7 +907,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
                     if (materialRef.current) materialRef.current.bend = 0;
 
-                    const localBaseY = -1.25;
+                    const localBaseY = LOCAL_BASE_Y;
 
                     timeline.to(paperRef.current.position, {
                         y: localBaseY - 0.5,
@@ -1035,22 +1132,24 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         const baseX = cardX(index);
         const displayX = baseX - currentScroll.current;
 
-        const u = (displayX + 16) / 32;
+        const u = (displayX + 22) / 44;
         const safeU = THREE.MathUtils.clamp(u, 0, 1);
         const pointOnCurve = curve.getPointAt(safeU);
 
         cardRef.current.position.set(pointOnCurve.x, pointOnCurve.y, pointOnCurve.z);
 
-        // Wind / Sway Animation
+        // Wind / Sway Animation (calmer on focused card for crisp readability)
+        const dist = Math.abs(displayX);
+        const focusFactor = 1 - THREE.MathUtils.clamp(dist / GAP, 0, 1);
         const time = state.clock.getElapsedTime();
-        const wind = Math.sin(time * swaySpeed.current + swayOffset.current) * 0.04;
+        const wind = Math.sin(time * swaySpeed.current + swayOffset.current) * (0.04 - focusFactor * 0.022);
 
         cardRef.current.rotation.z = wind;
         cardRef.current.rotation.x = 0;
+        cardRef.current.rotation.y = THREE.MathUtils.clamp(-displayX * 0.032, -0.22, 0.22);
 
-        // Visibility Check (fade out if too far)
-        const dist = Math.abs(displayX);
-        const scale = THREE.MathUtils.clamp(1 - (dist / 50), 0.7, 1);
+        // Emphasize the centered project as the clear visual focus
+        const scale = THREE.MathUtils.clamp(1.04 - (dist / (GAP * 3.8)) * 0.26, 0.78, 1.04);
         cardRef.current.scale.setScalar(scale);
     });
 
@@ -1089,9 +1188,9 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 }
             }}
         >
-            {/* Clothespin Left */}
-            <mesh position={[-0.52, -0.06, 0.15]} rotation={[0, 0, Math.PI]}>
-                <planeGeometry args={[0.26, 0.22]} />
+            {/* Clothespin Left (2:1 natural aspect ratio matching 256x128 texture) */}
+            <mesh position={[-0.42, -0.04, 0.14]} rotation={[0, 0, Math.PI]}>
+                <planeGeometry args={[0.28, 0.14]} />
                 <meshBasicMaterial color="#ffffff"
                     map={clothespinTexture}
                     transparent={true}
@@ -1100,8 +1199,8 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 />
             </mesh>
             {/* Clothespin Right */}
-            <mesh position={[0.52, -0.06, 0.15]} rotation={[0, 0, Math.PI]}>
-                <planeGeometry args={[0.26, 0.22]} />
+            <mesh position={[0.42, -0.04, 0.14]} rotation={[0, 0, Math.PI]}>
+                <planeGeometry args={[0.28, 0.14]} />
                 <meshBasicMaterial color="#ffffff"
                     map={clothespinTexture}
                     transparent={true}
@@ -1110,13 +1209,13 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 />
             </mesh>
 
-            {/* The Paper / Card hanging down - Large attractive exhibition poster */}
+            {/* The Paper / Card hanging down - exact 1:2 exhibition poster proportions */}
             <group
                 ref={paperRef}
-                position={[0, -1.25, 0]}
+                position={[0, LOCAL_BASE_Y, 0]}
             >
                 <mesh>
-                    <planeGeometry args={[1.85, 2.45, 16, 16]} />
+                    <planeGeometry args={[CARD_WIDTH, CARD_HEIGHT, 16, 16]} />
                     <PaperMaterial
                         ref={materialRef}
                         color="#ffffff"
@@ -1136,10 +1235,10 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     position={[0, 0.82, 0]}
                     rotation={[Math.PI, 0, 0]}
                 >
-                    {/* View Live Project Button (Left) */}
-                    <group position={[project.caseStudyUrl ? -0.45 : 0, 0, 0]}>
+                    {/* View Live Project Button (Left) - 4:1 ratio matching 1024x256 texture */}
+                    <group position={[project.caseStudyUrl ? -0.34 : 0, 0, 0]}>
                         <mesh>
-                            <planeGeometry args={[0.82, 0.82 / 2.6]} />
+                            <planeGeometry args={[0.64, 0.16]} />
                             <meshBasicMaterial color="#ffffff"
                                 map={project.buttonTexture}
                                 transparent={true}
@@ -1149,14 +1248,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         <Text
                             ref={openTextRef}
                             position={[0, 0, 0.01]}
-                            fontSize={0.065}
+                            fontSize={0.052}
                             color={btnHovered === 'live' ? "#000000" : "#1c1c1c"}
                             font="/fonts/CabinSketch-Bold.ttf"
                             anchorX="center"
                             anchorY="middle"
                             fillOpacity={0}
                         >
-                            {project.action ? project.action.toUpperCase() + ' ↗' : 'LIVE PROJECT ↗'}
+                            {(project.action || 'LIVE PROJECT').toUpperCase() + ' ↗'}
                         </Text>
                         <mesh
                             position={[0, 0, 0.02]}
@@ -1179,15 +1278,15 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                                 setBtnHovered(null);
                             }}
                         >
-                            <planeGeometry args={[0.82, 0.82 / 2.6]} />
+                            <planeGeometry args={[0.64, 0.16]} />
                             <meshBasicMaterial transparent={true} opacity={0} />
                         </mesh>
                     </group>
 
                     {/* View Case Study Button (Right) */}
-                    {project.caseStudyUrl && <group position={[0.45, 0, 0]}>
+                    {project.caseStudyUrl && <group position={[0.34, 0, 0]}>
                         <mesh>
-                            <planeGeometry args={[0.82, 0.82 / 2.6]} />
+                            <planeGeometry args={[0.64, 0.16]} />
                             <meshBasicMaterial color="#ffffff"
                                 map={project.buttonTexture}
                                 transparent={true}
@@ -1197,7 +1296,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         <Text
                             ref={caseStudyTextRef}
                             position={[0, 0, 0.01]}
-                            fontSize={0.065}
+                            fontSize={0.052}
                             color={btnHovered === 'study' ? "#000000" : "#1c1c1c"}
                             font="/fonts/CabinSketch-Bold.ttf"
                             anchorX="center"
@@ -1227,7 +1326,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                                 setBtnHovered(null);
                             }}
                         >
-                            <planeGeometry args={[0.82, 0.82 / 2.6]} />
+                            <planeGeometry args={[0.64, 0.16]} />
                             <meshBasicMaterial transparent={true} opacity={0} />
                         </mesh>
                     </group>}
@@ -1272,12 +1371,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 >
                     <Text
                         ref={detailsTextRef1}
-                        position={[0, 0.32, 0.01]}
-                        fontSize={0.11}
+                        position={[0, 0.34, 0.01]}
+                        fontSize={0.095}
                         color="#1c1c1c"
                         font="/fonts/CabinSketch-Bold.ttf"
                         anchorX="center"
                         anchorY="middle"
+                        maxWidth={1.22}
+                        textAlign="center"
                         fillOpacity={0}
                     >
                         {project.title}
@@ -1286,13 +1387,13 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     <Text
                         ref={detailsTextRef2}
                         position={[0, 0.22, 0.01]}
-                        fontSize={0.065}
+                        fontSize={0.054}
                         color="#333333"
                         font="/fonts/CabinSketch-Bold.ttf"
                         anchorX="center"
                         anchorY="top"
-                        maxWidth={1.4}
-                        lineHeight={1.4}
+                        maxWidth={1.18}
+                        lineHeight={1.38}
                         textAlign="center"
                         fillOpacity={0}
                     >
@@ -1309,14 +1410,14 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     <Text
                         ref={techTextRef}
                         position={[0, 0.15, 0.01]}
-                        fontSize={0.08}
+                        fontSize={0.072}
                         color="#1c1c1c"
                         font="/fonts/CabinSketch-Bold.ttf"
                         anchorX="center"
                         anchorY="middle"
                         fillOpacity={0}
                     >
-                        {project.action ? 'MOBILE DESIGN' : 'TECH STACK'}
+                        {project.techStack?.length > 0 ? 'TECH STACK' : (project.platform || 'FIGMA DESIGN').toUpperCase()}
                     </Text>
 
                     <group position={[0, -0.05, 0.01]}>

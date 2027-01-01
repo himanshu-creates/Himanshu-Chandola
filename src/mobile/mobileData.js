@@ -1,21 +1,23 @@
 import { projects } from '../projects.js';
 import { RAW_CONTENT_DATA } from '../components/canvas/rooms/Studio/contentData.js';
+import { PORTFOLIO_PROFILE } from '../data/portfolioKnowledge.js';
 
 export const PROFILE = {
-  name: 'Himanshu Chandola',
+  name: PORTFOLIO_PROFILE.name,
   shortMark: 'HC',
-  role: 'Product Designer | UI/UX Designer',
+  role: PORTFOLIO_PROFILE.role,
   tagline: 'Crafting user-centered digital products, intuitive UX flows & responsive design systems.',
-  bio: "I'm Himanshu, a Product Designer and UI/UX Designer who enjoys creating meaningful, intuitive and user-friendly digital experiences. I love exploring ideas, solving problems and turning them into thoughtful designs.",
+  bio: PORTFOLIO_PROFILE.intro,
   philosophy:
     'I approach digital product design with empathy, curiosity, and analytical clarity. Impactful product design stems from thorough user research, clean information architecture, rapid iterative prototyping, and close collaboration between design and development.',
-  location: 'Uttarakhand & Gurugram, India',
-  email: 'himanshuchandola.design@gmail.com',
-  phoneDisplay: '+91 81711 82424',
-  whatsappUrl: 'https://wa.me/918171182424',
-  linkedinUrl: 'https://www.linkedin.com/in/himanshu-chandola-1b80a3292/',
+  location: PORTFOLIO_PROFILE.location,
+  email: PORTFOLIO_PROFILE.email,
+  phoneDisplay: PORTFOLIO_PROFILE.phoneDisplay,
+  whatsappUrl: PORTFOLIO_PROFILE.whatsappUrl,
+  linkedinUrl: PORTFOLIO_PROFILE.linkedinUrl,
   linkedinLabel: 'linkedin.com/in/himanshu-chandola-1b80a3292',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: PORTFOLIO_PROFILE.resumeUrl,
+  resumeFilename: PORTFOLIO_PROFILE.resumeFilename,
   portraitPhoto: '/images/profile-himanshu.webp',
   portraitAlt: 'Himanshu Chandola — Product Designer | UI/UX Designer',
   travelPhoto: '/images/himanshu-travel.webp',
@@ -25,28 +27,30 @@ export const PROFILE = {
 
 export const EXPERIENCE = [
   {
-    id: 'pahadi-phula',
-    company: 'Pahadi Phula Production',
-    role: 'UI/UX & Product Designer Intern',
-    period: '15 Jan 2026 – 25 Oct 2026',
+    id: 'pahadi-bhula',
+    company: 'Pahadi Bhula Production',
+    role: 'UI/UX & Product Designer',
+    type: 'Full-time',
+    period: '15 Jan 2026 – 25 Dec 2026',
     summary:
-      'Translated product requirements and ideas into structured, user-focused experiences. Designed user flows, wireframes, responsive interfaces, and interactive prototypes using Figma.',
+      'Designed user flows, wireframes, and responsive interfaces using Figma, bridging product intent and engineering implementation.',
     highlights: [
-      'Information architecture & navigation systems',
-      'Content & visual hierarchy',
-      'Responsive UI & interaction patterns',
+      'User flows, wireframes & responsive UI in Figma',
+      'Visual hierarchy & interaction design',
+      'Design-to-development collaboration',
     ],
   },
   {
     id: 'transorg',
     company: 'TransOrg Analytics',
-    role: 'Junior Product Designer Intern',
+    role: 'Junior Product Designer',
+    type: 'Internship',
     period: '15 Jul 2025 – 5 Jan 2026',
     summary:
-      'Refined wireframes and interface designs through iterative product cycles, focusing on clarity, usability improvements, and developer-ready handoffs.',
+      'Contributed to product design and user experience improvements across iterative product cycles.',
     highlights: [
-      'Wireframing & iterative UI design',
-      'Usability improvements across product flows',
+      'Interface design & wireframing',
+      'Product design iterations & usability support',
     ],
   },
 ];
@@ -76,40 +80,11 @@ export const DESIGN_APPROACH = [
   },
 ];
 
-// Enrich project metadata from projects.js without duplicating URLs or descriptions
-const PROJECT_META = {
-  pahadgrow: {
-    index: '01',
-    category: 'Product Design & Full Stack',
-    tags: ['User Research', 'UI/UX Architecture', 'React', 'Tailwind CSS'],
-  },
-  maadunagiri: {
-    index: '02',
-    category: 'Product Design & Client Web',
-    tags: ['Mobile-First UX', 'WhatsApp Booking', 'React', 'Tailwind CSS'],
-  },
-  jatrigo: {
-    index: '03',
-    category: 'Mobile App Design',
-    tags: ['Figma', 'Ride Booking Flow', 'Mobile UI'],
-  },
-  enno: {
-    index: '04',
-    category: 'Mobile App Design',
-    tags: ['Figma', 'Social Discovery', 'Mobile UI'],
-  },
-  money: {
-    index: '05',
-    category: 'Mobile App Design',
-    tags: ['Figma', 'Gamified Learning', 'Google Play'],
-  },
-};
-
 export const MOBILE_PROJECTS = projects.map((p, idx) => ({
   ...p,
-  index: PROJECT_META[p.id]?.index || String(idx + 1).padStart(2, '0'),
-  category: PROJECT_META[p.id]?.category || p.subtitle,
-  tags: PROJECT_META[p.id]?.tags || ['UI/UX Design'],
+  index: p.index || String(idx + 1).padStart(2, '0'),
+  category: p.category || p.subtitle,
+  tags: p.tags || ['UI/UX Design'],
   primaryUrl: p.liveUrl || p.url,
   primaryLabel: p.action || 'Live Website',
 }));
@@ -118,35 +93,22 @@ export const SKILL_GROUPS = [
   {
     id: 'design',
     title: 'Design Disciplines',
-    items: [
-      'Product Design',
-      'UI/UX Design',
-      'Wireframing',
-      'Interactive Prototyping',
-      'User Research',
-      'User Flows',
-      'Information Architecture',
-      'Interaction Design',
-      'Design Systems',
-      'Usability',
-      'Visual Hierarchy',
-      'Responsive Web Design',
-    ],
+    items: PORTFOLIO_PROFILE.skills.design,
   },
   {
     id: 'tools',
     title: 'Design Tools',
-    items: ['Figma', 'FigJam', 'Framer', 'Canva', 'VS Code', 'GitHub'],
+    items: PORTFOLIO_PROFILE.skills.tools,
   },
   {
     id: 'frontend',
     title: 'Frontend & Web',
-    items: ['HTML', 'CSS', 'JavaScript', 'React', 'Tailwind CSS', 'Node.js', 'Express.js', 'MongoDB', 'Git'],
+    items: PORTFOLIO_PROFILE.skills.technical,
   },
   {
     id: 'ai',
     title: 'AI Concepts',
-    items: ['Generative AI', 'LLM Fundamentals', 'Prompt Engineering', 'AI-Assisted Workflows', 'Human-AI Interaction'],
+    items: PORTFOLIO_PROFILE.skills.ai,
   },
 ];
 
@@ -158,7 +120,7 @@ export const HOBBIES = RAW_CONTENT_DATA.map((item, idx) => ({
 
 export const NAV_SECTIONS = [
   { id: 'home', label: 'Home', route: '/' },
-  { id: 'projects', label: 'Projects', route: '/gallery' },
+  { id: 'projects', label: 'Projects', route: '/projects' },
   { id: 'about', label: 'About', route: '/about' },
   { id: 'skills', label: 'Skills', route: '/about' },
   { id: 'beyond', label: 'Beyond Design', route: '/studio' },

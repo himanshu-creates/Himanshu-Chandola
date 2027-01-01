@@ -67,4 +67,51 @@
         z-index: 20;
         mix-blend-mode: multiply; // Make it look written on paper
     }
+
+    &__desktop-note {
+        position: absolute;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        max-width: min(90vw, 460px);
+        padding: 0 12px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        color: rgba(26, 26, 26, 0.72);
+        text-align: center;
+        line-height: 1.35;
+        z-index: 25;
+        pointer-events: none;
+        animation: preloaderNoteFade 0.8s ease-out 0.35s both;
+
+        svg {
+            flex-shrink: 0;
+            opacity: 0.78;
+        }
+    }
+}
+
+@media (min-width: 1024px) {
+    .preloader__desktop-note {
+        opacity: 0.58;
+        font-size: 0.76rem;
+    }
+}
+
+@keyframes preloaderNoteFade {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }

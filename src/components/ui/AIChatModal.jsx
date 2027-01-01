@@ -1,154 +1,239 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { PORTFOLIO_PROFILE, buildLocalFallbackReply } from '../../data/portfolioKnowledge.js';
 
 const INITIAL_GREETING = {
   role: 'assistant',
-  content: "Hey there! 👋 I'm Himanshu's AI clone. Ask me anything about my product design work, UX case studies (PahadGrow & Maa Dunagiri Rental), experience at Pahadi Bhula Production, or how to get in touch!"
+  content:
+    "Hi! I'm Himanshu's AI assistant. 👋 Ask me anything in English, Hindi, or Hinglish about his **6 projects** (including HealthNest & PahadGrow), experience at **Pahadi Bhula Production** and **TransOrg Analytics**, skills, education, or latest resume!",
 };
 
 const SUGGESTIONS = [
-  'Tell me about your design experience',
-  'What is PahadGrow?',
-  'Can I see your resume?',
-  'What is your design approach?',
-  'How can I get in touch?'
+  'Tell me everything about Himanshu',
+  'Tell me about his healthcare project',
+  'Show me his best projects',
+  'What did he do at TransOrg?',
+  'Can I download his latest resume?',
 ];
 
-// Helper to render markdown-like links as clickable anchor tags
-const renderFormattedText = (text) => {
-  if (!text) return null;
+function getLinkMeta(rawUrl) {
+  if (rawUrl.includes('/resume.pdf')) {
+    return { label: 'Download Resume (PDF) ↓', kind: 'resume', download: PORTFOLIO_PROFILE.resumeFilename };
+  }
+  if (rawUrl.includes('figma.com')) {
+    return { label: 'View in Figma ↗', kind: 'action' };
+  }
+  if (rawUrl.includes('case-study') || rawUrl.includes('case-st')) {
+    return { label: 'View Case Study ↗', kind: 'action' };
+  }
+  if (rawUrl.includes('play.google.com')) {
+    return { label: 'Google Play ↗', kind: 'action' };
+  }
+  if (rawUrl.includes('linkedin.com')) {
+    return { label: 'LinkedIn ↗', kind: 'action' };
+  }
+  if (rawUrl.includes('wa.me')) {
+    return { label: 'WhatsApp ↗', kind: 'action' };
+  }
+  if (rawUrl.startsWith('mailto:')) {
+    return { label: `Email ${rawUrl.replace('mailto:', '')} ↗`, kind: 'action' };
+  }
+  if (rawUrl.includes('pahad-grow.vercel.app') || rawUrl.includes('maadunagirirental.in')) {
+    return { label: 'Visit Live Website ↗', kind: 'action' };
+  }
+  return { label: rawUrl, kind: 'link' };
+}
 
-  // URL regex (including relative paths like /resume.pdf)
-  const urlRegex = /(https?:\/\/[^\s)]+|\/resume\.pdf)/g;
-  const parts = text.split(urlRegex);
+function renderInlineFormatting(text, keyPrefix) {
+  const tokenRegex = /(\*\*[^*]+\*\*|https?:\/\/[^\s)|]+|mailto:[^\s)|]+|\/resume\.pdf)/g;
+  const parts = text.split(tokenRegex);
 
-  return parts.map((part, index) => {
-    if (part.match(urlRegex)) {
-      let label = part;
-      if (part.includes('resume.pdf')) label = 'Download Resume (PDF) ↗';
-      else if (part.includes('linkedin.com')) label = 'LinkedIn Profile ↗';
-      else if (part.includes('wa.me')) label = 'Chat on WhatsApp ↗';
-      else if (part.includes('pahad-grow')) label = 'PahadGrow ↗';
-      else if (part.includes('maadunagiri')) label = 'Maa Dunagiri Rental ↗';
+  return parts.map((part, i) => {
+    if (!part) return null;
 
+    if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <a
-          key={index}
-          href={part}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: part.includes('resume.pdf') ? 'inline-block' : 'inline',
-            margin: part.includes('resume.pdf') ? '4px 0' : '0',
-            padding: part.includes('resume.pdf') ? '4px 10px' : '0',
-            backgroundColor: part.includes('resume.pdf') ? '#f0fdf4' : 'transparent',
-            borderRadius: part.includes('resume.pdf') ? '6px' : '0',
-            border: part.includes('resume.pdf') ? '1px solid #86efac' : 'none',
-            color: part.includes('resume.pdf') ? '#15803d' : '#2563eb',
-            textDecoration: part.includes('resume.pdf') ? 'none' : 'underline',
-            fontWeight: 600,
-            wordBreak: 'break-all'
-          }}
-        >
-          {label}
-        </a>
+        <strong key={`${keyPrefix}-b-${i}`} style={{ fontWeight: 700, color: 'inherit' }}>
+          {part.slice(2, -2)}
+        </strong>
       );
     }
-    return <span key={index}>{part}</span>;
+
+    if (/^(https?:\/\/|mailto:|\/resume\.pdf)/.test(part)) {
+      const cleaned = part.replace(/[.,;]+$/, '');
+      const trailing = part.slice(cleaned.length);
+      const { label, kind, download } = getLinkMeta(cleaned);
+
+      return (
+        <React.Fragment key={`${keyPrefix}-a-${i}`}>
+          <a
+            href={cleaned}
+            target={download ? undefined : '_blank'}
+            rel={download ? undefined : 'noopener noreferrer'}
+            download={download || undefined}
+            style={{
+              display: kind === 'resume' || kind === 'action' ? 'inline-flex' : 'inline',
+              alignItems: 'center',
+              gap: '4px',
+              margin: kind === 'resume' || kind === 'action' ? '3px 4px 3px 0' : '0',
+              padding: kind === 'resume' ? '5px 11px' : kind === 'action' ? '3px 9px' : '0',
+              borderRadius: kind === 'link' ? '0' : '8px',
+              backgroundColor:
+                kind === 'resume' ? '#18423b' : kind === 'action' ? '#e4eeea' : 'transparent',
+              border:
+                kind === 'resume'
+                  ? '1px solid #18423b'
+                  : kind === 'action'
+                    ? '1px solid rgba(24, 66, 59, 0.28)'
+                    : 'none',
+              color: kind === 'resume' ? '#fffdf8' : kind === 'action' ? '#18423b' : '#1d4ed8',
+              textDecoration: kind === 'link' ? 'underline' : 'none',
+              fontSize: kind === 'link' ? 'inherit' : '12.5px',
+              fontWeight: 600,
+              lineHeight: 1.35,
+              wordBreak: kind === 'link' ? 'break-all' : 'normal',
+            }}
+          >
+            {label}
+          </a>
+          {trailing}
+        </React.Fragment>
+      );
+    }
+
+    return <span key={`${keyPrefix}-t-${i}`}>{part}</span>;
   });
-};
+}
+
+function renderFormattedText(text) {
+  if (!text) return null;
+  const lines = text.split('\n');
+  return lines.map((line, idx) => (
+    <React.Fragment key={idx}>
+      {renderInlineFormatting(line, `l-${idx}`)}
+      {idx < lines.length - 1 ? <br /> : null}
+    </React.Fragment>
+  ));
+}
 
 export default function AIChatModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_GREETING]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isFallbackMode, setIsFallbackMode] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [viewportStyle, setViewportStyle] = useState(null);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Listen to openAIChat custom event
+  // Open via custom event from desktop & mobile triggers
   useEffect(() => {
     const handleOpen = () => {
       setIsOpen(true);
       setErrorMsg(null);
     };
-
     window.addEventListener('openAIChat', handleOpen);
     return () => window.removeEventListener('openAIChat', handleOpen);
   }, []);
 
-  // Listen for Escape key
+  // Track mobile virtual keyboard via visualViewport so input never gets covered
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const syncViewport = () => {
+      setViewportStyle({
+        height: `${vv.height}px`,
+        top: `${vv.offsetTop}px`,
+      });
+    };
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    return () => {
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+      setViewportStyle(null);
+    };
+  }, [isOpen]);
+
+  // Escape closes modal
   useEffect(() => {
     if (!isOpen) return;
-
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
+      if (e.key === 'Escape') setIsOpen(false);
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  // Focus input when opened
+  // Focus input on desktop open
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 150);
+    if (!isOpen) return;
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    if (!isCoarse) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 140);
+      return () => clearTimeout(timer);
     }
   }, [isOpen]);
 
-  // Scroll to bottom when new messages arrive
+  // Scroll to newest message
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
   }, [messages, isLoading, isOpen]);
 
-  const handleSendMessage = async (textToSend) => {
-    const prompt = (textToSend || inputValue).trim();
-    if (!prompt || isLoading) return;
+  const handleSendMessage = useCallback(
+    async (textToSend) => {
+      const prompt = (textToSend ?? inputValue).trim();
+      if (!prompt || isLoading) return;
 
-    setInputValue('');
-    setErrorMsg(null);
+      setInputValue('');
+      setErrorMsg(null);
 
-    const userMessage = { role: 'user', content: prompt };
-    const newHistory = [...messages, userMessage];
-    setMessages(newHistory);
-    setIsLoading(true);
+      const userMessage = { role: 'user', content: prompt };
+      const newHistory = [...messages, userMessage];
+      setMessages(newHistory);
+      setIsLoading(true);
 
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: newHistory })
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 16000);
 
-      const data = await response.json();
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: newHistory }),
+          signal: controller.signal,
+        });
 
-      if (!response.ok || !data.success) {
-        throw new Error(data.error || `Server responded with status ${response.status}`);
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data?.reply) {
+          throw new Error('assistant_unavailable');
+        }
+
+        setIsFallbackMode(data.mode === 'fallback');
+        setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
+      } catch {
+        // Seamless local knowledge fallback when backend/network is unavailable
+        const fallbackReply = buildLocalFallbackReply(newHistory);
+        setIsFallbackMode(true);
+        setMessages((prev) => [...prev, { role: 'assistant', content: fallbackReply }]);
+      } finally {
+        clearTimeout(timeout);
+        setIsLoading(false);
       }
+    },
+    [inputValue, isLoading, messages]
+  );
 
-      setMessages((prev) => [...prev, { role: 'assistant', content: data.reply }]);
-    } catch (err) {
-      console.error('Chat error:', err);
-      setErrorMsg(err.message || 'Unable to connect to AI clone backend.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleRetry = () => {
-    // If the last message was a user message, retry it
-    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
-    if (lastUserMsg) {
-      handleSendMessage(lastUserMsg.content);
-    }
+  const handleReset = () => {
+    setMessages([INITIAL_GREETING]);
+    setErrorMsg(null);
+    setInputValue('');
   };
 
   if (!isOpen) return null;
@@ -157,20 +242,23 @@ export default function AIChatModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Talk to Himanshu's AI Clone"
+      aria-label="Himanshu's AI Portfolio Assistant"
       style={{
         position: 'fixed',
-        inset: 0,
+        left: 0,
+        right: 0,
+        top: viewportStyle ? viewportStyle.top : 0,
+        height: viewportStyle ? viewportStyle.height : '100dvh',
         zIndex: 999999,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
+        backgroundColor: 'rgba(20, 24, 22, 0.58)',
         backdropFilter: 'blur(6px)',
         WebkitBackdropFilter: 'blur(6px)',
-        padding: '16px',
-        animation: 'chatFadeIn 0.22s ease-out forwards',
-        fontFamily: 'Inter, system-ui, -apple-system, sans-serif'
+        padding: '12px',
+        animation: 'chatFadeIn 0.2s ease-out forwards',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
       }}
       onClick={() => setIsOpen(false)}
       onWheel={(e) => e.stopPropagation()}
@@ -182,54 +270,57 @@ export default function AIChatModal() {
           to { opacity: 1; }
         }
         @keyframes chatSlideUp {
-          from { opacity: 0; transform: translateY(16px) scale(0.96); }
+          from { opacity: 0; transform: translateY(14px) scale(0.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
         @keyframes chatDotBounce {
-          0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+          0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
           40% { transform: scale(1); opacity: 1; }
         }
       `}</style>
 
-      {/* Main Chat Modal Container */}
       <div
         style={{
           position: 'relative',
-          width: 'min(520px, 94vw)',
-          height: 'min(640px, 86vh)',
-          backgroundColor: '#ffffff',
-          borderRadius: '20px',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+          width: 'min(540px, 100%)',
+          height: 'min(660px, 100%)',
+          maxHeight: '100%',
+          backgroundColor: '#fffdf8',
+          borderRadius: '16px',
+          border: '1.5px solid #20231f',
+          boxShadow: '6px 6px 0 rgba(24, 26, 24, 0.22), 0 24px 60px rgba(0,0,0,0.32)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          animation: 'chatSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          cursor: 'default'
+          animation: 'chatSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          cursor: 'default',
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* --- HEADER --- */}
+        {/* Header */}
         <div
           style={{
-            padding: '14px 18px',
-            borderBottom: '1px solid #f1f5f9',
-            backgroundColor: '#fafaf9',
+            padding: '12px 16px',
+            borderBottom: '1.5px solid #20231f',
+            backgroundColor: '#f4efe4',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between'
+            justifyContent: 'space-between',
+            gap: '10px',
+            flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ position: 'relative', width: '42px', height: '42px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+            <div style={{ position: 'relative', width: '40px', height: '40px', flexShrink: 0 }}>
               <img
                 src="/images/profile-himanshu.webp"
                 alt="Himanshu Chandola"
                 style={{
-                  width: '42px',
-                  height: '42px',
+                  width: '40px',
+                  height: '40px',
                   borderRadius: '50%',
                   objectFit: 'cover',
-                  border: '2px solid #059669'
+                  border: '2px solid #18423b',
                 }}
               />
               <span
@@ -237,83 +328,119 @@ export default function AIChatModal() {
                   position: 'absolute',
                   bottom: 0,
                   right: 0,
-                  width: '12px',
-                  height: '12px',
+                  width: '11px',
+                  height: '11px',
                   borderRadius: '50%',
                   backgroundColor: '#10b981',
-                  border: '2px solid #ffffff'
+                  border: '2px solid #f4efe4',
                 }}
-                title="Active"
               />
             </div>
 
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontWeight: 700, fontSize: '15px', color: '#0f172a' }}>
-                  Himanshu Chandola
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                <span style={{ fontWeight: 700, fontSize: '14.5px', color: '#181a18' }}>
+                  Himanshu&apos;s AI Assistant
                 </span>
                 <span
                   style={{
-                    backgroundColor: '#ecfdf5',
-                    color: '#059669',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    padding: '2px 7px',
-                    borderRadius: '10px',
-                    border: '1px solid #a7f3d0'
+                    backgroundColor: isFallbackMode ? '#fef3c7' : '#e4eeea',
+                    color: isFallbackMode ? '#92400e' : '#18423b',
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    padding: '1px 7px',
+                    borderRadius: '99px',
+                    border: `1px solid ${isFallbackMode ? '#fcd34d' : 'rgba(24,66,59,0.28)'}`,
                   }}
                 >
-                  AI Clone
+                  {isFallbackMode ? 'Portfolio Guide' : 'AI Ready'}
                 </span>
               </div>
-              <div style={{ fontSize: '12px', color: '#64748b' }}>
-                Product Designer | UI/UX Designer
+              <div style={{ fontSize: '11.5px', color: '#4b4e47', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                English · Hindi · Hinglish · Resume &amp; 6 Projects
               </div>
             </div>
           </div>
 
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            aria-label="Close chat"
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '50%',
-              backgroundColor: '#f1f5f9',
-              border: 'none',
-              color: '#475569',
-              fontSize: '16px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.15s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#e2e8f0';
-              e.currentTarget.style.color = '#0f172a';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#f1f5f9';
-              e.currentTarget.style.color = '#475569';
-            }}
-          >
-            ✕
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <a
+              href={PORTFOLIO_PROFILE.resumeUrl}
+              download={PORTFOLIO_PROFILE.resumeFilename}
+              title="Download latest resume (PDF)"
+              style={{
+                height: '32px',
+                padding: '0 9px',
+                borderRadius: '8px',
+                border: '1px solid rgba(24, 66, 59, 0.3)',
+                backgroundColor: '#e4eeea',
+                color: '#18423b',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              CV ↓
+            </a>
+            <button
+              type="button"
+              onClick={handleReset}
+              aria-label="Reset conversation"
+              title="New conversation"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                backgroundColor: '#fffdf8',
+                border: '1px solid rgba(32, 35, 31, 0.25)',
+                color: '#181a18',
+                fontSize: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              ↺
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close chat"
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                backgroundColor: '#fffdf8',
+                border: '1px solid rgba(32, 35, 31, 0.25)',
+                color: '#181a18',
+                fontSize: '15px',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
-        {/* --- CHAT MESSAGES SCROLL AREA --- */}
+        {/* Messages */}
         <div
           style={{
             flex: 1,
+            minHeight: 0,
             overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '14px',
-            backgroundColor: '#ffffff'
+            gap: '12px',
+            backgroundColor: '#fffdf8',
           }}
         >
           {messages.map((msg, index) => {
@@ -324,157 +451,109 @@ export default function AIChatModal() {
                 style={{
                   display: 'flex',
                   justifyContent: isUser ? 'flex-end' : 'flex-start',
-                  width: '100%'
+                  width: '100%',
                 }}
               >
                 <div
                   style={{
-                    maxWidth: '82%',
-                    padding: '11px 15px',
-                    borderRadius: isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
-                    backgroundColor: isUser ? '#0f172a' : '#f8fafc',
-                    color: isUser ? '#ffffff' : '#1e293b',
-                    border: isUser ? 'none' : '1px solid #e2e8f0',
-                    fontSize: '14px',
-                    lineHeight: '1.55',
+                    maxWidth: '86%',
+                    padding: '11px 14px',
+                    borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+                    backgroundColor: isUser ? '#18423b' : '#f4efe4',
+                    color: isUser ? '#fffdf8' : '#181a18',
+                    border: isUser ? '1px solid #18423b' : '1px solid rgba(32, 35, 31, 0.16)',
+                    fontSize: '13.8px',
+                    lineHeight: '1.58',
                     wordBreak: 'break-word',
-                    whiteSpace: 'pre-wrap'
                   }}
                 >
-                  {renderFormattedText(msg.content)}
+                  {isUser ? msg.content : renderFormattedText(msg.content)}
                 </div>
               </div>
             );
           })}
 
-          {/* Loading Indicator */}
           {isLoading && (
             <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
               <div
                 style={{
-                  padding: '10px 16px',
-                  borderRadius: '16px 16px 16px 4px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
+                  padding: '10px 14px',
+                  borderRadius: '14px 14px 14px 4px',
+                  backgroundColor: '#f4efe4',
+                  border: '1px solid rgba(32, 35, 31, 0.16)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px'
+                  gap: '5px',
                 }}
               >
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    backgroundColor: '#059669',
-                    display: 'inline-block',
-                    animation: 'chatDotBounce 1.2s infinite ease-in-out',
-                    animationDelay: '0s'
-                  }}
-                />
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    backgroundColor: '#059669',
-                    display: 'inline-block',
-                    animation: 'chatDotBounce 1.2s infinite ease-in-out',
-                    animationDelay: '0.2s'
-                  }}
-                />
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    backgroundColor: '#059669',
-                    display: 'inline-block',
-                    animation: 'chatDotBounce 1.2s infinite ease-in-out',
-                    animationDelay: '0.4s'
-                  }}
-                />
-                <span style={{ fontSize: '12px', color: '#64748b', marginLeft: '6px' }}>
-                  Himanshu is thinking...
+                {[0, 0.18, 0.36].map((delay) => (
+                  <span
+                    key={delay}
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      backgroundColor: '#18423b',
+                      display: 'inline-block',
+                      animation: 'chatDotBounce 1.15s infinite ease-in-out',
+                      animationDelay: `${delay}s`,
+                    }}
+                  />
+                ))}
+                <span style={{ fontSize: '12px', color: '#4b4e47', marginLeft: '5px' }}>
+                  Thinking...
                 </span>
               </div>
             </div>
           )}
 
-          {/* Error Message + Retry */}
           {errorMsg && (
             <div
               style={{
                 backgroundColor: '#fef2f2',
                 border: '1px solid #fecaca',
-                borderRadius: '12px',
-                padding: '12px',
+                borderRadius: '10px',
+                padding: '10px 12px',
                 fontSize: '13px',
                 color: '#991b1b',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px'
               }}
             >
-              <div>⚠️ {errorMsg}</div>
-              <button
-                type="button"
-                onClick={handleRetry}
-                style={{
-                  alignSelf: 'flex-start',
-                  backgroundColor: '#ef4444',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '6px',
-                  padding: '5px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer'
-                }}
-              >
-                🔄 Retry Message
-              </button>
+              {errorMsg}
             </div>
           )}
 
           <div ref={messagesEndRef} />
         </div>
 
-        {/* --- QUICK SUGGESTIONS (CHIPS) --- */}
+        {/* Suggestions (starter chips only) */}
         {messages.length <= 2 && (
           <div
             style={{
-              padding: '6px 14px 10px 14px',
+              padding: '8px 14px',
               display: 'flex',
               gap: '6px',
               overflowX: 'auto',
-              borderTop: '1px solid #f1f5f9',
-              backgroundColor: '#fafaf9'
+              borderTop: '1px dashed rgba(32, 35, 31, 0.16)',
+              backgroundColor: '#faf6ed',
+              flexShrink: 0,
             }}
           >
-            {SUGGESTIONS.map((item, idx) => (
+            {SUGGESTIONS.map((item) => (
               <button
-                key={idx}
+                key={item}
                 type="button"
                 onClick={() => handleSendMessage(item)}
                 style={{
                   whiteSpace: 'nowrap',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  borderRadius: '14px',
-                  padding: '5px 11px',
+                  backgroundColor: '#fffdf8',
+                  border: '1px solid rgba(32, 35, 31, 0.25)',
+                  borderRadius: '99px',
+                  padding: '6px 12px',
                   fontSize: '12px',
-                  color: '#334155',
+                  fontWeight: 500,
+                  color: '#181a18',
                   cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#059669';
-                  e.currentTarget.style.color = '#059669';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#cbd5e1';
-                  e.currentTarget.style.color = '#334155';
+                  flexShrink: 0,
                 }}
               >
                 {item}
@@ -483,19 +562,20 @@ export default function AIChatModal() {
           </div>
         )}
 
-        {/* --- INPUT BAR --- */}
+        {/* Input bar */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSendMessage();
           }}
           style={{
-            padding: '12px 14px',
-            borderTop: '1px solid #f1f5f9',
-            backgroundColor: '#ffffff',
+            padding: '10px 12px',
+            borderTop: '1.5px solid #20231f',
+            backgroundColor: '#f4efe4',
             display: 'flex',
             alignItems: 'center',
-            gap: '10px'
+            gap: '8px',
+            flexShrink: 0,
           }}
         >
           <input
@@ -503,40 +583,42 @@ export default function AIChatModal() {
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            placeholder="Ask Himanshu anything..."
+            placeholder="Ask in English, Hindi, or Hinglish..."
             disabled={isLoading}
+            enterKeyHint="send"
             style={{
               flex: 1,
+              minWidth: 0,
               padding: '11px 14px',
-              borderRadius: '24px',
-              border: '1.5px solid #cbd5e1',
+              borderRadius: '99px',
+              border: '1.5px solid rgba(32, 35, 31, 0.35)',
+              backgroundColor: '#fffdf8',
               outline: 'none',
               fontSize: '14px',
-              color: '#0f172a',
-              transition: 'border-color 0.15s ease'
+              color: '#181a18',
             }}
-            onFocus={(e) => (e.target.style.borderColor = '#059669')}
-            onBlur={(e) => (e.target.style.borderColor = '#cbd5e1')}
+            onFocus={(e) => (e.target.style.borderColor = '#18423b')}
+            onBlur={(e) => (e.target.style.borderColor = 'rgba(32, 35, 31, 0.35)')}
           />
-
           <button
             type="submit"
             disabled={!inputValue.trim() || isLoading}
+            aria-label="Send message"
             style={{
               width: '42px',
               height: '42px',
+              flexShrink: 0,
               borderRadius: '50%',
-              backgroundColor: !inputValue.trim() || isLoading ? '#94a3b8' : '#059669',
-              color: '#ffffff',
+              backgroundColor: !inputValue.trim() || isLoading ? '#9ca3af' : '#18423b',
+              color: '#fffdf8',
               border: 'none',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: !inputValue.trim() || isLoading ? 'not-allowed' : 'pointer',
-              fontSize: '18px',
-              transition: 'background-color 0.15s ease'
+              fontSize: '17px',
+              fontWeight: 700,
             }}
-            title="Send"
           >
             ➤
           </button>
@@ -546,4 +628,3 @@ export default function AIChatModal() {
     document.body
   );
 }
-

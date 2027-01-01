@@ -72,12 +72,11 @@ export default function MobileHero({ onExploreProjects, onContact, onOpenChat, o
             </button>
             <a
               href={PROFILE.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              download={PROFILE.resumeFilename}
               className="m-btn m-btn--secondary"
             >
               Résumé (PDF)
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true">↓</span>
             </a>
           </div>
 

@@ -1,4 +1,4 @@
-import { useRef, useState, Suspense } from 'react';
+import { useRef, useState, useEffect, Suspense } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 
 // Eagerly import all room components
@@ -27,6 +27,18 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
 
     // Wait for rooms to render a few frames, then compile and unmount
     const warmupStart = useRef(performance.now());
+
+    // Safety fallback so Suspense/shader compilation can never stall the preloader at 90%
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (!completeFired.current) {
+                completeFired.current = true;
+                setIsDone(true);
+                onWarmupComplete?.();
+            }
+        }, 4500);
+        return () => clearTimeout(timer);
+    }, [onWarmupComplete]);
 
     useFrame(() => {
         if (isDone || completeFired.current) return;

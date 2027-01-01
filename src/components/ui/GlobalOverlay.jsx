@@ -237,7 +237,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     });
 
     // --- KONFIGURACJA MASKI (SPOTLIGHT - CZARNA DZIURA) ---
-    const maskStyle = (content.layout === 'certificate_grid') ? {
+    const maskStyle = (content.layout === 'certificate_grid' || content.layout === 'project_details') ? {
         maskImage: 'none',
         WebkitMaskImage: 'none'
     } : isMobile ? {
@@ -322,6 +322,17 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             right: 'auto',
                             bottom: 'auto',
                             transform: isOpen ? 'translate(-50%, -50%)' : 'translate(-50%, 100%)',
+                        } : content.layout === 'project_details' ? {
+                            width: isMobile ? '94vw' : 'clamp(460px, 60vw, 760px)',
+                            maxHeight: '88vh',
+                            padding: isMobile ? '1.6rem 1.4rem 2.2rem' : '2rem 2.4rem 2.8rem',
+                            gap: '0.85rem',
+                            left: '50%',
+                            top: '50%',
+                            right: 'auto',
+                            bottom: 'auto',
+                            overflowY: 'auto',
+                            transform: isOpen ? 'translate(-50%, -50%)' : 'translate(-50%, 80%)',
                         } : {})
                     }}
                     className="studio-paper-card"
@@ -496,76 +507,123 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                         </div>
                     ) : content.layout === 'project_details' ? (
                         /* === LAYOUT: PROJECT DETAILS (Product Design Showcase) === */
-                        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: '0.8rem' }}>
-                            {/* Meta badges */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.95rem', fontFamily: "'Inter', system-ui, sans-serif" }}>
+                            {/* Top row: crisp cover preview + meta */}
+                            <div style={{
+                                display: 'flex',
+                                flexDirection: isMobile ? 'column' : 'row',
+                                gap: '1.1rem',
+                                alignItems: isMobile ? 'center' : 'flex-start',
+                            }}>
+                                {(content.painted || content.front) && (
+                                    <div style={{
+                                        flexShrink: 0,
+                                        width: isMobile ? '130px' : '156px',
+                                        aspectRatio: '1 / 2',
+                                        borderRadius: '8px',
+                                        overflow: 'hidden',
+                                        border: '1.5px solid #1a1a1a',
+                                        boxShadow: '3px 3px 0 rgba(26, 26, 26, 0.16)',
+                                        background: '#f8f4eb',
+                                    }}>
+                                        <img
+                                            src={content.painted || content.front}
+                                            alt={`${content.title} preview`}
+                                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                                        />
+                                    </div>
+                                )}
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', flex: 1, minWidth: 0 }}>
+                                    {/* Meta badges */}
+                                    <div style={{
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        gap: '0.45rem',
+                                        alignItems: 'center',
+                                        ...getStaggerStyle(140)
+                                    }}>
+                                        <span style={{
+                                            background: '#e4eeea',
+                                            color: '#18423b',
+                                            padding: '0.28rem 0.65rem',
+                                            borderRadius: '5px',
+                                            fontSize: '0.74rem',
+                                            fontWeight: 700,
+                                        }}>
+                                            {content.role || 'UI/UX Designer'}
+                                        </span>
+                                        <span style={{
+                                            background: '#f1f5f9',
+                                            color: '#334155',
+                                            padding: '0.28rem 0.65rem',
+                                            borderRadius: '5px',
+                                            fontSize: '0.74rem',
+                                            fontWeight: 600,
+                                        }}>
+                                            {content.platform || content.location || content.subtitle}
+                                        </span>
+                                    </div>
+
+                                    {/* Project Overview */}
+                                    <p style={{
+                                        lineHeight: 1.62,
+                                        color: '#1e293b',
+                                        fontSize: '0.94rem',
+                                        margin: 0,
+                                        fontWeight: 450,
+                                        ...getStaggerStyle(220)
+                                    }}>
+                                        {content.description}
+                                    </p>
+
+                                    {/* Verified Features */}
+                                    {content.features && content.features.length > 0 && (
+                                        <ul style={{
+                                            margin: 0,
+                                            paddingLeft: '1.1rem',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: '0.32rem',
+                                            fontSize: '0.84rem',
+                                            lineHeight: 1.48,
+                                            color: '#334155',
+                                            ...getStaggerStyle(280)
+                                        }}>
+                                            {content.features.map((feat, i) => (
+                                                <li key={i}>{feat}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Tools & Stack */}
                             <div style={{
                                 display: 'flex',
                                 flexWrap: 'wrap',
-                                gap: '0.5rem',
                                 alignItems: 'center',
-                                ...getStaggerStyle(150)
+                                gap: '0.45rem',
+                                padding: '0.6rem 0',
+                                borderTop: '1px dashed #cbd5e1',
+                                borderBottom: '1px dashed #cbd5e1',
+                                ...getStaggerStyle(320)
                             }}>
-                                <span style={{
-                                    background: '#eff6ff',
-                                    color: '#2563eb',
-                                    padding: '0.25rem 0.65rem',
-                                    borderRadius: '4px',
-                                    fontSize: '0.75rem',
-                                    fontWeight: 700,
-                                    letterSpacing: '0.5px'
-                                }}>
-                                    {content.role || 'Product Designer & Full Stack'}
+                                <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                                    Tools &amp; Stack:
                                 </span>
-                                <span style={{
-                                    background: '#f1f5f9',
-                                    color: '#475569',
-                                    padding: '0.25rem 0.65rem',
-                                    borderRadius: '4px',
-                                    fontSize: '0.75rem',
-                                    fontWeight: 600
-                                }}>
-                                    {content.location || content.subtitle}
+                                <span style={{ fontSize: '0.82rem', color: '#0f172a', fontWeight: 600 }}>
+                                    {content.stackLabel || content.tool || 'Figma'}
                                 </span>
                             </div>
 
-                            {/* Project Overview */}
-                            <p style={{
-                                lineHeight: 1.6,
-                                color: '#2d3748',
-                                fontSize: '0.98rem',
-                                margin: '0.4rem 0',
-                                fontWeight: 500,
-                                ...getStaggerStyle(250)
-                            }}>
-                                {content.description}
-                            </p>
-
-                            {/* Tech Stack Pills */}
+                            {/* Action Buttons */}
                             <div style={{
                                 display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.5rem',
-                                padding: '0.5rem 0',
-                                borderTop: '1px dashed #e2e8f0',
-                                borderBottom: '1px dashed #e2e8f0',
-                                ...getStaggerStyle(300)
-                            }}>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>
-                                    Stack:
-                                </span>
-                                <span style={{ fontSize: '0.82rem', color: '#1e293b', fontWeight: 600 }}>
-                                    {content.action ? 'Figma • Mobile UI' : 'Figma • React • Tailwind CSS • Responsive UI'}
-                                </span>
-                            </div>
-
-                            {/* Two Separate Action Buttons */}
-                            <div style={{
-                                display: 'flex',
-                                gap: '0.75rem',
-                                marginTop: 'auto',
-                                paddingTop: '0.8rem',
+                                gap: '0.7rem',
+                                paddingTop: '0.2rem',
                                 flexWrap: isMobile ? 'wrap' : 'nowrap',
-                                ...getStaggerStyle(400)
+                                ...getStaggerStyle(380)
                             }}>
                                 <a
                                     href={content.liveUrl || content.url}
@@ -574,21 +632,20 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     className="studio-action-button"
                                     style={{
                                         flex: 1,
-                                        minWidth: isMobile ? '100%' : '140px',
+                                        minWidth: isMobile ? '100%' : '150px',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '0.4rem',
-                                        padding: '0.8rem 1rem',
-                                        background: '#1e293b',
+                                        padding: '0.78rem 1rem',
+                                        background: '#18423b',
                                         color: '#ffffff',
                                         textDecoration: 'none',
                                         borderRadius: '6px',
-                                        fontWeight: 800,
-                                        fontSize: '0.82rem',
-                                        letterSpacing: '0.5px',
+                                        fontWeight: 700,
+                                        fontSize: '0.86rem',
                                         textAlign: 'center',
-                                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                                        boxShadow: '2px 2px 0 rgba(26,26,26,0.18)'
                                     }}
                                 >
                                     {content.action || 'View live project'} ↗
@@ -600,24 +657,24 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     className="studio-action-button"
                                     style={{
                                         flex: 1,
-                                        minWidth: isMobile ? '100%' : '140px',
+                                        minWidth: isMobile ? '100%' : '150px',
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         gap: '0.4rem',
-                                        padding: '0.8rem 1rem',
-                                        background: '#7c3aed',
-                                        color: '#ffffff',
+                                        padding: '0.78rem 1rem',
+                                        background: '#fffdf8',
+                                        color: '#1a1a1a',
+                                        border: '1.5px solid #1a1a1a',
                                         textDecoration: 'none',
                                         borderRadius: '6px',
-                                        fontWeight: 800,
-                                        fontSize: '0.82rem',
-                                        letterSpacing: '0.5px',
+                                        fontWeight: 700,
+                                        fontSize: '0.86rem',
                                         textAlign: 'center',
-                                        boxShadow: '0 2px 8px rgba(124, 58, 237, 0.25)'
+                                        boxShadow: '2px 2px 0 rgba(26,26,26,0.12)'
                                     }}
                                 >
-                                    View case study ↗
+                                    View Case Study ↗
                                 </a>}
                             </div>
                         </div>

@@ -107,6 +107,7 @@ const Preloader = ({ onComplete, ready }) => {
     const origOnStart = THREE.DefaultLoadingManager.onStart;
     const origOnProgress = THREE.DefaultLoadingManager.onProgress;
     const origOnLoad = THREE.DefaultLoadingManager.onLoad;
+    const origOnError = THREE.DefaultLoadingManager.onError;
 
     THREE.DefaultLoadingManager.onStart = (url, loaded, total) => {
       setActive(true);
@@ -121,15 +122,15 @@ const Preloader = ({ onComplete, ready }) => {
       origOnProgress?.(url, loaded, total);
     };
 
+    THREE.DefaultLoadingManager.onError = (url) => {
+      console.warn('[Preloader] Asset failed to load:', url);
+      origOnError?.(url);
+    };
+
     THREE.DefaultLoadingManager.onLoad = () => {
       cancelAnimationFrame(t);
       setRealProgress(100);
       setActive(false);
-      
-      const loadEnd = performance.now();
-      const loadDuration = ((loadEnd - loadStartTime.current) / 1000).toFixed(2);
-      // console.info(`📦 Assets Loaded: ${loadDuration}s`);
-      
       origOnLoad?.();
     };
 
@@ -137,6 +138,7 @@ const Preloader = ({ onComplete, ready }) => {
       THREE.DefaultLoadingManager.onStart = origOnStart;
       THREE.DefaultLoadingManager.onProgress = origOnProgress;
       THREE.DefaultLoadingManager.onLoad = origOnLoad;
+      THREE.DefaultLoadingManager.onError = origOnError;
     };
   }, []);
 
@@ -301,6 +303,18 @@ const Preloader = ({ onComplete, ready }) => {
     }
   }, [ready]);
 
+  // Safety guard so a stalled external asset can never leave the preloader stuck at 90%
+  useEffect(() => {
+    const safety = setTimeout(() => {
+      if (!exitStarted.current) {
+        setActive(false);
+        setTargetProgress(100);
+        readyRef.current = true;
+      }
+    }, 6500);
+    return () => clearTimeout(safety);
+  }, []);
+
   const startExit = () => {
     exitStarted.current = true;
 
@@ -391,6 +405,15 @@ const Preloader = ({ onComplete, ready }) => {
         {/* SVG is now INSIDE the clipped half */}
         <TearLineSVG pathRef={pathRightRef} svgPathData={svgPathData} pathLength={pathLength} strokeDashoffset={strokeDashoffset} />
       </div>
+
+      {/* Subtle non-blocking recommendation */}
+      <p className="preloader__desktop-note" aria-hidden="false">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M2 19h20" />
+        </svg>
+        <span>For the best experience, explore this portfolio on a desktop or laptop.</span>
+      </p>
     </div>
   );
 };

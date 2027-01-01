@@ -14,6 +14,7 @@ import { NAV_SECTIONS } from './mobileData.js';
 
 const ROUTE_TO_SECTION = {
   '/': 'home',
+  '/projects': 'projects',
   '/gallery': 'projects',
   '/about': 'about',
   '/studio': 'beyond',

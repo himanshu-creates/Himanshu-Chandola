@@ -20,6 +20,12 @@
   to = "/start/index.html"
   status = 200
 
+[[headers]]
+  for = "/resume.pdf"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Disposition = "inline; filename=\"Himanshu-Chandola-Resume.pdf\""
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

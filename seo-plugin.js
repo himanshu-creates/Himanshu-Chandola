@@ -7,9 +7,9 @@ const HIMANSHU_INFO = {
     alternateName: ['Himanshu', 'Himanshu Chandola Designer'],
     jobTitle: 'Product Designer | UI/UX Designer',
     siteTitle: 'Himanshu Chandola | Product Designer & UI/UX Designer Portfolio',
-    siteDescription: 'Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore user-centered design case studies including PahadGrow and Maa Dunagiri Rental.',
+    siteDescription: 'Interactive 3D portfolio of Himanshu Chandola — Product Designer & UI/UX Designer. Explore 6 featured projects including PahadGrow, Maa Dunagiri Rental, Jatrigo, Enno Dating, Money Code Quest, and HealthNest.',
     url: 'https://himanshuchandola.com',
-    aboutMe: 'Passionate Product Designer and UI/UX Designer specializing in user-centered design, prototyping, and digital product experiences. BCA in Full Stack Development from Devbhoomi Uttarakhand University.',
+    aboutMe: 'Product Designer and UI/UX Designer with a background in full-stack development (BCA, Dev Bhoomi Uttarakhand University, 2023–2026). Full-time UI/UX & Product Designer at Pahadi Bhula Production.',
     skills: [
         'Product Design',
         'UI/UX Design',
@@ -27,7 +27,7 @@ const HIMANSHU_INFO = {
     ],
     linkedinUrl: 'https://www.linkedin.com/in/himanshu-chandola-1b80a3292/',
     whatsappUrl: 'https://wa.me/918171182424',
-    email: 'himanshuchandola.design@gmail.com'
+    email: 'himanshuchandola61@gmail.com'
 };
 
 import { projects as portfolio } from './src/projects.js';
@@ -152,10 +152,10 @@ function buildLlmsTxt() {
     content += `${HIMANSHU_INFO.aboutMe}\n\n`;
 
     content += `## Education\n`;
-    content += `- Bachelor of Computer Applications (BCA), Specialization: Full Stack Development, Devbhoomi Uttarakhand University.\n\n`;
+    content += `- Bachelor of Computer Applications (BCA), Specialization: Full Stack Development, Dev Bhoomi Uttarakhand University (2023–2026).\n\n`;
 
     content += `## Professional Experience\n`;
-    content += `- UI/UX & Product Designer Intern at Pahadi Phula Production (15 Jan 2026 – 25 Oct 2026).\n- Junior Product Designer Intern at TransOrg Analytics (15 Jul 2025 – 5 Jan 2026).\n\n`;
+    content += `- UI/UX & Product Designer (Full-time) at Pahadi Bhula Production (15 Jan 2026 – 25 Dec 2026).\n- Junior Product Designer (Internship) at TransOrg Analytics (15 Jul 2025 – 5 Jan 2026).\n\n`;
 
     content += `## Genuine Skills\n`;
     content += `${HIMANSHU_INFO.skills.join(', ')}\n\n`;

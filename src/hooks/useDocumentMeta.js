@@ -13,17 +13,17 @@ const ROOM_META = {
     null: {
         path: '/',
         title: 'Himanshu Chandola — Product Designer | UI/UX Designer',
-        description: 'Personal 3D interactive portfolio of Himanshu Chandola, Product Designer & UI/UX Designer. Explore featured case studies: PahadGrow and Maa Dunagiri Rental.',
+        description: 'Personal 3D interactive portfolio of Himanshu Chandola, Product Designer & UI/UX Designer. Explore featured projects including PahadGrow, Maa Dunagiri Rental, and HealthNest.',
     },
     about: {
         path: '/about',
         title: 'About Himanshu Chandola — Product Designer',
-        description: 'Learn about Himanshu Chandola — Product Designer & UI/UX Designer with a BCA in Full Stack Development from Devbhoomi Uttarakhand University and internships at Pahadi Phula Production and TransOrg Analytics.',
+        description: 'Learn about Himanshu Chandola — Product Designer & UI/UX Designer with a BCA from Dev Bhoomi Uttarakhand University (2023–2026), full-time experience at Pahadi Bhula Production, and internship at TransOrg Analytics.',
     },
     gallery: {
-        path: '/gallery',
-        title: 'Selected Projects — Himanshu Chandola Portfolio',
-        description: 'Explore featured case studies by Himanshu Chandola: PahadGrow, Maa Dunagiri Rental, Jatrigo, Enno Dating and Money Code Quest.',
+        path: '/projects',
+        title: 'Projects — Himanshu Chandola Portfolio',
+        description: 'Explore 6 featured projects by Himanshu Chandola: PahadGrow, Maa Dunagiri Rental, Jatrigo, Enno Dating, Money Code Quest, and HealthNest.',
     },
     studio: {
         path: '/studio',
@@ -37,10 +37,11 @@ const ROOM_META = {
     },
 };
 
-// Map URL paths back to room IDs for deep linking
+// Map URL paths back to room IDs for deep linking (keep /gallery as alias for /projects)
 const PATH_TO_ROOM = {
     '/': null,
     '/about': 'about',
+    '/projects': 'gallery',
     '/gallery': 'gallery',
     '/studio': 'studio',
     '/contact': 'contact',
@@ -56,13 +57,15 @@ export function getInitialRoomFromUrl() {
 }
 
 export function useDocumentMeta() {
-    const { currentRoom, teleportTo, hasEntered } = useScene();
+    const { currentRoom, teleportTo, hasEntered, initialRoom, isTeleporting, teleportTarget } = useScene();
     const isHandlingPopState = useRef(false);
     const lastPushedRoom = useRef(undefined); // Track what we last pushed to avoid duplicates
 
     // Update document meta and URL when room changes
     useEffect(() => {
-        const roomKey = currentRoom === null ? 'null' : currentRoom;
+        // Preserve deep-linked URL (e.g. /projects or /gallery) through auto-enter and teleport
+        const activeRoom = currentRoom ?? teleportTarget ?? (initialRoom && !hasEntered ? initialRoom : null);
+        const roomKey = activeRoom === null ? 'null' : activeRoom;
         const meta = ROOM_META[roomKey] || ROOM_META['null'];
 
         // Update the page title
@@ -91,19 +94,18 @@ export function useDocumentMeta() {
             canonicalTag.setAttribute('href', `${origin}${meta.path}`);
         }
 
-        // Push to browser history (only if not handling a popstate event and room actually changed)
-        if (!isHandlingPopState.current && lastPushedRoom.current !== currentRoom) {
-            // Use replaceState for the very first load, pushState for subsequent navigations
+        // Push to browser history (avoid clobbering deep-link path while entering)
+        if (!isHandlingPopState.current && lastPushedRoom.current !== activeRoom) {
             if (lastPushedRoom.current === undefined) {
-                window.history.replaceState({ room: currentRoom }, '', meta.path);
-            } else {
-                window.history.pushState({ room: currentRoom }, '', meta.path);
+                window.history.replaceState({ room: activeRoom }, '', meta.path + window.location.search);
+            } else if (!isTeleporting) {
+                window.history.pushState({ room: activeRoom }, '', meta.path);
             }
-            lastPushedRoom.current = currentRoom;
+            lastPushedRoom.current = activeRoom;
         }
 
         isHandlingPopState.current = false;
-    }, [currentRoom]);
+    }, [currentRoom, teleportTarget, hasEntered, initialRoom, isTeleporting]);
 
     // Handle browser back/forward buttons
     useEffect(() => {

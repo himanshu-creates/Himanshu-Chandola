@@ -45,7 +45,7 @@ const ScreenReaderOverlay = () => {
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('gallery')} type="button">
-                                    The Gallery — Featured Product Case Studies (PahadGrow & Maa Dunagiri Rental)
+                                    Projects — {projects.length} Featured Projects (including PahadGrow, Maa Dunagiri Rental &amp; HealthNest)
                                 </button>
                             </li>
                             <li>
@@ -66,7 +66,7 @@ const ScreenReaderOverlay = () => {
                     <>
                         <p>
                             You are in the {currentRoom === 'about' ? 'About' :
-                                currentRoom === 'gallery' ? 'Gallery' :
+                                currentRoom === 'gallery' ? 'Projects' :
                                     currentRoom === 'contact' ? 'Contact' :
                                         currentRoom === 'studio' ? 'Studio' : currentRoom} room.
                         </p>
@@ -78,12 +78,12 @@ const ScreenReaderOverlay = () => {
                         {currentRoom === 'about' && (
                             <div aria-label="About room content">
                                 <h3>About Himanshu Chandola</h3>
-                                <p>This room showcases my professional journey as a Product Designer &amp; UI/UX Designer, education at Devbhoomi Uttarakhand University (BCA Full Stack), internships at Pahadi Phula Production (15 Jan – 25 Oct 2026) and TransOrg Analytics (15 Jul 2025 – 5 Jan 2026), and genuine design and frontend development skills.</p>
+                                <p>Hi, I'm Himanshu, a Product and UI/UX Designer with a background in full-stack development (BCA, Dev Bhoomi Uttarakhand University, 2023–2026). Full-time UI/UX &amp; Product Designer at Pahadi Bhula Production (15 Jan 2026 – 25 Dec 2026) and former Junior Product Designer Intern at TransOrg Analytics (15 Jul 2025 – 5 Jan 2026).</p>
                                 
                                 {awards && (
                                     <section>
                                         <h4>Featured Work &amp; Resume</h4>
-                                        <p><a href="/resume.pdf" target="_blank" rel="noopener noreferrer">View / Download Himanshu Chandola's Resume (PDF)</a></p>
+                                        <p><a href="/resume.pdf" download="Himanshu-Chandola-Resume.pdf">Download Himanshu Chandola's Resume (PDF)</a></p>
                                         <ul>
                                             {awards.sotd && awards.sotd.items && awards.sotd.items.map((a, i) => (
                                                 <li key={i}>{a.label} - {a.date} {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer">View</a>}</li>
@@ -100,9 +100,9 @@ const ScreenReaderOverlay = () => {
                             </div>
                         )}
                         {currentRoom === 'gallery' && (
-                            <div aria-label="Gallery room content">
+                            <div aria-label="Projects room content">
                                 <h3>Product Design Projects</h3>
-                                <p>Explore five projects, including two case studies, two Figma designs and a published app.</p>
+                                <p>Explore {projects.length} projects, including two case studies, three Figma designs and a published app.</p>
                                 
                                 {projects && projects.length > 0 && (
                                     <ul>
@@ -125,7 +125,7 @@ const ScreenReaderOverlay = () => {
                                 <ul>
                                     <li><a href="https://www.linkedin.com/in/himanshu-chandola-1b80a3292/" target="_blank" rel="noopener noreferrer">LinkedIn — Connect professionally</a></li>
                                     <li><a href="https://wa.me/918171182424" target="_blank" rel="noopener noreferrer">WhatsApp — Let's talk (+91 81711 82424)</a></li>
-                                    <li><a href="mailto:himanshuchandola.design@gmail.com">Gmail — Send an email</a></li>
+                                    <li><a href="mailto:himanshuchandola61@gmail.com">Gmail — Send an email (himanshuchandola61@gmail.com)</a></li>
                                 </ul>
                             </div>
                         )}
@@ -154,7 +154,7 @@ const ScreenReaderOverlay = () => {
                                 <li><button onClick={() => teleportTo('about')} type="button">Go to About</button></li>
                             )}
                             {currentRoom !== 'gallery' && (
-                                <li><button onClick={() => teleportTo('gallery')} type="button">Go to Gallery</button></li>
+                                <li><button onClick={() => teleportTo('gallery')} type="button">Go to Projects</button></li>
                             )}
                             {currentRoom !== 'contact' && (
                                 <li><button onClick={() => teleportTo('contact')} type="button">Go to Contact</button></li>

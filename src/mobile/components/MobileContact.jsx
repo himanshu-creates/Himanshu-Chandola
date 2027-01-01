@@ -148,7 +148,7 @@ export default function MobileContact({ onOpenChat }) {
         <div className="m-contact__quick">
           <a
             href={PROFILE.resumeUrl}
-            download="Himanshu-Chandola.pdf"
+            download={PROFILE.resumeFilename}
             className="m-btn m-btn--primary"
           >
             Download Résumé

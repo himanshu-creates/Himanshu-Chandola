@@ -232,7 +232,7 @@ const MountainDestination = ({ onBackToMainGate }) => {
     };
 
     const handleEmail = () => {
-        window.location.href = 'mailto:himanshuchandola.design@gmail.com';
+        window.location.href = 'mailto:himanshuchandola61@gmail.com';
     };
 
     return (

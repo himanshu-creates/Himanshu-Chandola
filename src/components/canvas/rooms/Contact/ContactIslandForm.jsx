@@ -43,7 +43,7 @@ const SendIcon = () => (
 );
 
 // Target recipient email
-const RECIPIENT_EMAIL = 'himanshuchandola.design@gmail.com';
+const RECIPIENT_EMAIL = 'himanshuchandola61@gmail.com';
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || '';
 
 const ContactIslandForm = ({ position = [4.5, 0.65, -7.5], isMobile = false }) => {

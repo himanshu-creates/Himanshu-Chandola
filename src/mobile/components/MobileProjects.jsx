@@ -7,7 +7,7 @@ function MobileProjectCard({ project }) {
   return (
     <article className="m-proj-card">
       <div className="m-proj-card__head">
-        <span className="m-proj-card__num">PROJECT {project.index} / 0{MOBILE_PROJECTS.length}</span>
+        <span className="m-proj-card__num">PROJECT {project.index} / {String(MOBILE_PROJECTS.length).padStart(2, '0')}</span>
         <span className="m-proj-card__cat">{project.category}</span>
       </div>
 
@@ -49,6 +49,14 @@ function MobileProjectCard({ project }) {
 
         <p className="m-proj-card__desc">{project.description}</p>
 
+        {project.features && project.features.length > 0 && (
+          <ul className="m-proj-card__features" aria-label={`${project.title} key features`}>
+            {project.features.slice(0, 4).map((feat) => (
+              <li key={feat}>{feat}</li>
+            ))}
+          </ul>
+        )}
+
         <ul className="m-tags" aria-label={`${project.title} disciplines and stack`}>
           {project.tags.map((tag) => (
             <li key={tag} className="m-tag">
@@ -89,12 +97,12 @@ export default function MobileProjects() {
     <section id="projects" className="m-section m-projects" aria-labelledby="m-projects-heading">
       <div className="m-container">
         <header className="m-section-head">
-          <p className="m-eyebrow">The Gallery · 01 — 05</p>
+          <p className="m-eyebrow">Projects · 01 — {String(MOBILE_PROJECTS.length).padStart(2, '0')}</p>
           <h2 id="m-projects-heading" className="m-section-title">
             Selected Work
           </h2>
           <p className="m-section-lead">
-            End-to-end product design case studies, Figma mobile concepts, and a published app — tap any preview to switch between sketch and color.
+            End-to-end product design case studies, Figma web &amp; mobile concepts, and a published app — tap any preview to switch between sketch and color.
           </p>
         </header>
 

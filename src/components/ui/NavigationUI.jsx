@@ -11,7 +11,7 @@ import '../../styles/NavigationUI.scss';
 // These positions correspond to the visual elements on the map
 const ROOMS = [
     { id: 'about', label: 'About', x: 43, y: 38 },      // Paper airplane (left side)
-    { id: 'gallery', label: 'Gallery', x: 43, y: 72 },  // City buildings (bottom left)
+    { id: 'gallery', label: 'Projects', x: 43, y: 72 },  // City buildings (bottom left)
     { id: 'contact', label: 'Contact', x: 57, y: 25 },  // Pier/dock (top right)
     { id: 'studio', label: 'Beyond Design', x: 57, y: 55 },    // Monitors stack (right side)
 ];
@@ -216,16 +216,6 @@ const NavigationUI = () => {
 
     return (
         <div className="navigation-ui">
-            {hasEntered && !isTeleporting && !overlayContent && !isMenuOpen && !isUIHidden && (
-                <nav className="paper-shortcuts" aria-label="Portfolio shortcuts">
-                    {currentRoom === 'gallery' ? <>
-                        <button aria-label="Previous project" onClick={() => window.dispatchEvent(new CustomEvent('gallery-step', { detail: -1 }))}>←</button>
-                        <span>Projects</span>
-                        <button aria-label="Next project" onClick={() => window.dispatchEvent(new CustomEvent('gallery-step', { detail: 1 }))}>→</button>
-                    </> : !isInRoom && <button onClick={() => teleportTo('gallery')}>Projects</button>}
-                    <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Résumé ↗</a>
-                </nav>
-            )}
             {/* Back Button - Only visible in rooms, hides up when clicked */}
             {hasEntered && isInRoom && (
                 <button
@@ -365,7 +355,7 @@ const NavigationUI = () => {
                                 onFocus={() => setHoveredRoom('gallery')}
                                 onBlur={() => setHoveredRoom(null)}
                                 onClick={() => handleRoomClick('gallery')}
-                                aria-label="Teleport to Gallery room"
+                                aria-label="Teleport to Projects room"
                             />
                             <button
                                 type="button"

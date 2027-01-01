@@ -26,7 +26,7 @@ export const AUDIO_SETTINGS = {
 const STORY_MILESTONES = [
     { id: 'intro', position: [0, 0, -15], type: 'intro', title: 'HIMANSHU', subtitle: '< product designer | UI/UX designer />' },
     { id: 'education', position: [0, 0, -40], type: 'education', title: 'EDUCATION', subtitle: 'BCA – Full Stack Development' },
-    { id: 'experience', position: [0, 0, -80], type: 'experience', title: 'EXPERIENCE', subtitle: 'UI/UX & Product Designer Intern' },
+    { id: 'experience', position: [0, 0, -80], type: 'experience', title: 'EXPERIENCE', subtitle: 'UI/UX & Product Designer' },
     { id: 'approach', position: [0, 0, -120], type: 'approach', title: 'MY DESIGN APPROACH', subtitle: 'User-Centered Thinking • Creative Problem Solving • Simplicity & Clarity' },
 ];
 
