@@ -47,10 +47,31 @@ const EntranceDoors = ({
     const approachZ = useRef(null);
     const entering = useRef(false);
 
+    const walk = useRef({ x: 0, y: 0, phase: 0, stride: 0 });
     // Only the entrance owns this short approach. Hand off to GSAP on click.
     useEffect(() => {
         if (isOpen) return;
         const canvas = gl.domElement;
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const follow = (event) => {
+            if (event.pointerType !== 'mouse' || entering.current || motion.matches) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = 2 * (event.clientX - rect.left) / rect.width - 1;
+            const y = 1 - 2 * (event.clientY - rect.top) / rect.height;
+            // Walk toward the doorway, backing off as the cursor moves to the edges.
+            const distance = Math.hypot(x * 1.1, (y + 0.24) * 0.85);
+            const progress = 1 - THREE.MathUtils.smoothstep(distance, 0.08, 1.05);
+            approachZ.current = THREE.MathUtils.lerp(startZ, nearZ, progress);
+            walk.current.x = x * 0.68;
+            walk.current.y = y * 0.23;
+        };
+        const reset = () => {
+            walk.current.x = walk.current.y = 0;
+            approachZ.current = startZ;
+        };
+        canvas.addEventListener('pointermove', follow);
+        canvas.addEventListener('pointerleave', reset);
+        motion.addEventListener('change', reset);
         const approach = (event) => {
             if (entering.current || event.ctrlKey || event.metaKey || !event.deltaY) return;
             const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
@@ -60,12 +81,26 @@ const EntranceDoors = ({
             );
         };
         canvas.addEventListener('wheel', approach, { passive: true });
-        return () => canvas.removeEventListener('wheel', approach);
+        return () => {
+            canvas.removeEventListener('wheel', approach);
+            canvas.removeEventListener('pointermove', follow);
+            canvas.removeEventListener('pointerleave', reset);
+            motion.removeEventListener('change', reset);
+        };
     }, [camera, gl, isOpen, nearZ, startZ]);
 
     useFrame((_, dt) => {
         if (entering.current || approachZ.current === null) return;
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, approachZ.current, 5, dt);
+        const step = walk.current;
+        const pos = camera.position;
+        const damp = THREE.MathUtils.damp;
+        const z = damp(pos.z, approachZ.current, 3.6, dt);
+        const travel = Math.abs(z - pos.z);
+        step.phase += travel * 5.5;
+        step.stride = damp(step.stride, Math.min(1, travel / Math.max(dt, 0.001)), 8, dt);
+        pos.z = z;
+        pos.x = damp(pos.x, step.x + Math.sin(step.phase) * step.stride * 0.03, 5, dt);
+        pos.y = damp(pos.y, 0.2 + step.y + Math.sin(2 * step.phase) * step.stride * 0.045, 9, dt);
     });
     const { unlockAchievement } = useAchievements();
 
@@ -294,6 +329,9 @@ const EntranceDoors = ({
                 onComplete?.();
             }
         });
+
+        // Recenter before crossing the threshold, without delaying the door.
+        tl.to(camera.position, { x: 0, duration: 0.55, ease: 'power2.inOut' }, 0);
 
         // Press handles down fully (like really opening)
         if (leftHandleRef.current) {
